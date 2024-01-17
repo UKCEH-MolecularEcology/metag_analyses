@@ -32,7 +32,8 @@ rule prepare_dasTool:
         concoctout=os.path.join(RESULTS_DIR, "bins/dastool/concoct_das.tsv"),
         metabinnerout=os.path.join(RESULTS_DIR, "bins/dastool/metabinner_das.tsv")
     params:
-        value="bin"
+        value="bin",
+        src=os.path.join(SRC_DIR, "Fasta_to_Contig2Bin.sh")
     conda: 
         os.path.join(ENV_DIR, "dastool.yaml")
     log:
@@ -42,7 +43,7 @@ rule prepare_dasTool:
         "Preparing files for DasTool"
     shell:
         """
-        (date && Fasta_to_Contig2Bin.sh -e fa -i {input.metabat} > {output.metabatout} && 
+        (date && mkdir -p $(dirname {output.metabatout}) && {params.src} -e fa -i {input.metabat} > {output.metabatout} && 
         perl -pe 's/metabat./{params.value}_metabat_/g' {output.metabatout} > t.txt && mv t.txt {output.metabatout} && 
         perl -pe 's/\t/\t{params.value}_metabinner_/g' {input.metabinner} > {output.metabinnerout} && 
         perl -pe 's/,/\t{params.value}_concoct_/g' {input.concoct} | tail -n +2 > {output.concoctout} && date) 2> {log.err} > {log.out}
@@ -63,12 +64,14 @@ rule dasTool:
         err=os.path.join(RESULTS_DIR, "logs/dasTool.err.log")
     threads:
         config["dasTool"]["threads"]
+    params:
+        src=config["dastool"]["bin"]
     message:
         "Running DasTool"
     shell:
         """
         (date && 
-        DAS_Tool -i {input.concoct},{input.metabat},{input.metabinner} -l concoct,metabat,metabinner -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads} && 
+        {params.src} -i {input.concoct},{input.metabat},{input.metabinner} -l concoct,metabat,metabinner -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads} && 
         date) 2> {log.err} > {log.out}        
         """
 

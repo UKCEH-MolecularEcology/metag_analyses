@@ -163,6 +163,7 @@ metabinner:
   threads: 64
 
 dasTool:
+  bin: "/hdd0/susbus/tools/DAS_Tool/DAS_Tool" # obtained from https://github.com/cmks/DAS_Tool/archive/1.1.0.zip
   threads: 64
 
 checkm:
