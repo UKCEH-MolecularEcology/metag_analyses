@@ -65,7 +65,7 @@ rule dasTool:
     threads:
         config["dasTool"]["threads"]
     params:
-        src=config["dastool"]["bin"]
+        src=config["dasTool"]["bin"]
     message:
         "Running DasTool"
     shell:
@@ -110,9 +110,11 @@ def symlink_relative(files, input_dir, output_dir):
     """create symlink with and adjust for relative path"""
 
     input_dir_rel=os.path.relpath(input_dir, output_dir)
-
+    
     for f in files:
-        os.symlink(os.path.join(input_dir_rel, f), os.path.join(output_dir, f))
+        source_path = os.path.join(input_dir_rel, f)
+        target_path = os.path.join(output_dir, f)
+        os.symlink(source_path, target_path)
         
 rule get_all_bins:
     input:
@@ -121,12 +123,10 @@ rule get_all_bins:
         directory(os.path.join(RESULTS_DIR,"bins/binsbeforedrep")),
     run:
         os.mkdir(output[0])
-        #folder=os.path.dirname(input.bins)
-        for files in input.bins:
-            bin_folder=os.path.dirname(files) + '/das_DASTool_bins'
-            fasta_files=[f for f in os.listdir(bin_folder) if f.endswith(".fa")]
-            symlink_relative(fasta_files, bin_folder, output[0])
-
+        bin_folder = os.path.join(os.path.dirname(input.bins), 'das_DASTool_bins')
+        fasta_files = [f for f in os.listdir(bin_folder) if f.endswith(".fa")]
+        symlink_relative(fasta_files, bin_folder, output[0])
+           
 rule drep:
     input:
         check=rules.drep_prepare.output.final,
