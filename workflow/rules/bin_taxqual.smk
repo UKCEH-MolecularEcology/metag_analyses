@@ -80,5 +80,5 @@ rule checkm_final:
     shell:
         "(date && "
         "export CHECKM2DB={params.db} && "
-        "{params.checkm2} predict --threads {threads} -x {params.ext} --input {input} --output-directory $(dirname {output.tsv}) --force && "
-        "date) &> >(tee {log}"
+        "{params.checkm2} predict --threads {threads} -x {params.ext} --input {input.drep} --output-directory $(dirname {output.tsv}) --force && "
+        "date) &> >(tee {log})"
