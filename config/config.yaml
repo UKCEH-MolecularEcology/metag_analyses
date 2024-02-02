@@ -162,6 +162,10 @@ metabinner:
   length: 2000
   threads: 64
 
+semibin:
+  threads: 64
+  env: "soil" # [wastewater, human_gut, dog_gut, ocean, human_oral, mouse_gut, built_enviroment, global] - see additional options here: https://semibin.readthedocs.io/en/latest/usage/
+    
 dasTool:
   bin: "/hdd0/susbus/tools/DAS_Tool/DAS_Tool" # obtained from https://github.com/cmks/DAS_Tool/archive/1.1.0.zip
   threads: 64
