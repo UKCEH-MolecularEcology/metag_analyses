@@ -153,7 +153,7 @@ if "functions" in STEPS:
 
 if "seed" in STEPS:
     include:
-        "rules/seed.smk"
+        "rules/new_seed.smk"
     TARGETS += [
         "status/seed.done"
     ]
