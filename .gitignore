@@ -154,3 +154,6 @@ localDB/**
 *localDB*
 **local**
 localDB/*
+*.Rhistory*
+Rhistory**
+**.Rhistory**
