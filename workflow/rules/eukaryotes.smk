@@ -71,6 +71,8 @@ rule merge_cov:
         os.path.join(RESULTS_DIR, "logs/cov_merge.{sid}.log")
     message:
         "Merging Eukaryotic taxonomy with coverage for {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     run:
         tax=pd.read_csv(params.tax, header=0, sep="\t", index_col=0)
         cov=pd.read_csv(input.cov, header=None, sep=" ")
@@ -105,7 +107,7 @@ rule merge_cov:
 
 rule euk_abundances:
     input:
-        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukaryotes.txt"), sid=SAMPLES)
+        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukaryotes.txt"), sid=SAMPLES.index)
     output:
         os.path.join(RESULTS_DIR, "euk_tax_cov/merged_eukaryote_abundances.txt")
     log:
@@ -163,6 +165,8 @@ rule merge_cov_all:
         os.path.join(RESULTS_DIR, "logs/cov_merge_all.{sid}.log")
     message:
         "Merging all EUKulele taxonomy with coverage for {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     run:
         tax=pd.read_csv(params.tax, header=0, sep="\t", index_col=0)
         cov=pd.read_csv(input.cov, header=None, sep=" ")
@@ -183,7 +187,7 @@ rule merge_cov_all:
 
 rule euk_abundances_all:
     input:
-        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukulele_ALL.txt"), sid=SAMPLES)
+        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukulele_ALL.txt"), sid=SAMPLES.index)
     output:
         os.path.join(RESULTS_DIR, "euk_tax_cov/merged_eukulele_all_abundances.txt")
     log:

@@ -11,7 +11,7 @@ Purpose: To prepare a concatenated assembly for binning
 ############################################
 rule cluster:
     input:
-        expand(os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta.sa"), sid=SAMPLES.index),
+        os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta.sa"),
         expand(os.path.join(RESULTS_DIR,"bam/{sid}/cat_assembly_{sid}.bam"), sid=SAMPLES.index)
     output:
         touch("status/cluster.done")
@@ -31,7 +31,9 @@ rule modify_fasta:
     log:
         os.path.join(RESULTS_DIR, "logs/modify_fasta/{sid}.log")
     message:
-        "Adding filename to fasta headers: {wildcards.sid}"
+        "Adding filename to fasta headers"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     shell:
         "(date && filename={wildcards.sid} && "
         """awk -v filename="$filename" '/^>/ {{ print $1"_"filename; next }} 1' {input} > {output} && """

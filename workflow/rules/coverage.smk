@@ -44,6 +44,8 @@ rule mapping_index:
         idx_prefix=lambda wildcards, output: os.path.splitext(output[0])[0]
     message:
         "Indexing assembly from {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     shell:
         "(date && bwa index {input} -p {params.idx_prefix} && date) &> {log}"
 
@@ -67,6 +69,8 @@ rule mapping:
         chunk_size=config["samtools"]["sort"]["chunk_size"]
     message:
         "Mapping short reads to {wildcards.sid} assembly"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     shell:
         "(date && "
         "bwa mem -t {threads} {params.idx_prefix} {input.sr1} {input.sr2} | "
@@ -88,6 +92,8 @@ rule summarise_depth:
         os.path.join(RESULTS_DIR, "logs/depth.{sid}.log")
     message:
         "Getting coverage for {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     shell:
         "(date && "
         "jgi_summarize_bam_contig_depths --outputDepth {output.depth} --pairedContigs {output.paired} {input} && "
@@ -106,6 +112,8 @@ rule contig_length:
         calc=os.path.join(SRC_DIR, "fastaNamesSizes.pl")
     message:
         "Getting the contig lengths for {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     shell:
         "(date && perl {params.calc} {input.asm} > {output.length} && date ) &> {log}"
 
@@ -127,6 +135,8 @@ rule gene_depth:
         avg_calc=os.path.join(SRC_DIR, "calcAvgCoverage.pl")
     message:
         "Estimating gene length and depth for {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     shell:
         """
         TMP_FILE=$(mktemp --tmpdir={params.tmp} -t "annotation_cov_XXXXXX.bed")
@@ -154,6 +164,8 @@ rule contig_gene_link:
         os.path.join(RESULTS_DIR, "logs/gene_contig_{sid}.log")
     message:
         "Linking genes to contig IDs from FAA: {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     shell:
         "(date && grep '>' {input.faa} | cut -f1,9 -d ' ' | sed 's/>//g' | cut -f1 -d ';' | sed -e 's/ID=//g' > {output.txt} && "
         "join -1 2 -2 1 <(sort -k2,2 {output.txt}) <(sort -k1,1 {input.average}) > {output.gene_cov} && " 
