@@ -150,7 +150,7 @@ mdmcleaner:
   threads: 48
 
 mapping:
-  threads: 24
+  threads: 36
 
 metabat2:
   threads: 56
