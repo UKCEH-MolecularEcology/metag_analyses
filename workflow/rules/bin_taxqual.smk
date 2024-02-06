@@ -50,8 +50,8 @@ rule checkm_db:
     log:
         os.path.join(RESULTS_DIR, "logs/checkm2_db.log")
     conda:
-        "checkm2"
-#        os.path.join(ENV_DIR, "checkm.yaml")
+#        "checkm2"
+        os.path.join(ENV_DIR, "checkm2.yaml")
     message:
         "Downloading the checkm2 database"
     shell:
@@ -65,8 +65,8 @@ rule checkm_final:
     output:
         tsv=os.path.join(RESULTS_DIR, "bins/checkm2/quality_report.tsv")
     conda:
-        "checkm2"
-#        os.path.join(ENV_DIR, "checkm.yaml")
+#        "checkm2"
+        os.path.join(ENV_DIR, "checkm2.yaml")
     log:
         os.path.join(RESULTS_DIR, "logs/checkm/checkm.out.log")
     threads:
