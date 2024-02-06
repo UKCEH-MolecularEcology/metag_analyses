@@ -136,8 +136,11 @@ if "binning" in STEPS:
 if "coverage" in STEPS:
     include:
         "rules/coverage.smk"
+    include:
+        "rules/bin_coverage.smk"
     TARGETS += [
-        "status/coverage.done"
+        "status/coverage.done",
+        "status/bin_coverage.done"
     ]
 
 # Functions

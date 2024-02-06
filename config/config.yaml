@@ -2,7 +2,8 @@
 # STEPS
 
 # Steps to be done
-steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "functions", "coverage", "seed", "cluster", "amr", "binning"] #, "eukaryotes"] #TODO: "coassembly"
+steps: ["coverage"]
+# steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "functions", "coverage", "seed", "cluster", "amr", "binning"] #, "eukaryotes"] #TODO: "coassembly"
 
 
 ############################################################
@@ -150,7 +151,7 @@ mdmcleaner:
   threads: 48
 
 mapping:
-  threads: 24
+  threads: 36
 
 metabat2:
   threads: 56
