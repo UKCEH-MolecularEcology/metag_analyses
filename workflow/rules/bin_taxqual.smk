@@ -40,7 +40,7 @@ rule gtdbtk:
         "Running GTDB on MAGs"
     shell:
         "(date && "
-        "export GTDBTK_DATA_PATH={params} && gtdbtk classify_wf --cpus {threads} -x fa --genome_dir {input} --out_dir {output} && "
+        "export GTDBTK_DATA_PATH={params} && gtdbtk classify_wf --cpus {threads} -x fa --genome_dir {input} --out_dir {output} --skip_ani_screen && "
         "date) &> >(tee {log})"
 
 # install checkm database
@@ -80,5 +80,5 @@ rule checkm_final:
     shell:
         "(date && "
         "export CHECKM2DB={params.db} && "
-        "{params.checkm2} predict --threads {threads} -x {params.ext} --input {input.drep} --output-directory $(dirname {output.tsv}) --force && "
+        "checkm2 predict --threads {threads} -x {params.ext} --input {input.drep} --output-directory $(dirname {output.tsv}) --force && "
         "date) &> >(tee {log})"
