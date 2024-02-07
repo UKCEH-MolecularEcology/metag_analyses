@@ -9,9 +9,10 @@ Purpose: Getting coverage for all bins
 
 
 ############################################
-rule taxqual:
+rule bin_coverage:
     input:
-        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt")
+        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt"),
+        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs_coverage.txt")
     output:
         touch("status/bin_coverage.done")
 
@@ -82,11 +83,67 @@ rule concat_cat_mag_coverage:
         files = expand(os.path.join(RESULTS_DIR, "bins/finalbins/cat_mags_cov_{sid}.txt"), sid= SAMPLES.index),
         script=os.path.join(SRC_DIR, "mergeTables.pl")
     output:
-        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt") 
+        cov=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt") 
     log:
         out=os.path.join(RESULTS_DIR, "logs/concat_cat_mag_coverage.out.log"),
         err=os.path.join(RESULTS_DIR, "logs/concat_cat_mag_coverage.err.log")
     message:
         "Concatenating the coverage files"
     shell:
-        "(date && perl {input.script} {input.files} {output} && date) 2> {log.err} > {log.out}"
+        "(date && perl {input.script} {input.files} {output.cov} && date) 2> {log.err} > {log.out}"
+
+rule get_contigs:
+    input:
+        bins=os.path.join(RESULTS_DIR, "bins/finalbins"),
+        src=os.path.join(SRC_DIR, "get_all_contigs.pl")
+    output:
+        contigs=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs.txt")
+    log:
+        os.path.join(RESULTS_DIR, "logs/coverage/get_contigs.log")
+    conda:
+        os.path.join(ENV_DIR, "perl.yaml")
+    message:
+        "Getting list of all contigs from all final bins"
+    shell:
+        "(date && perl {input.src} {input.bins} > {output.contigs} && date) &> {log}"
+
+rule merge_contigs_coverage:
+    input:
+        contigs=rules.get_contigs.output.contigs,
+        cov=rules.concat_cat_mag_coverage.output.cov
+    output:
+        merged=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_all_contigs_coverage.txt"),
+        grouped=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs_coverage.txt")
+    log:
+        os.path.join(RESULTS_DIR, "logs/coverage/merge_contigs_coverage.log")
+    message:
+        "Merging the contigs and coverage files for finalbins"
+    run:
+        import pandas as pd
+        
+        # reading in the contigs list file
+        contigs=pd.read_csv(input.contigs, sep="\t")
+
+        # reading in the coverage file
+        coverage=pd.read_csv(input.cov, sep="\t")
+
+        # Merge the two dataframes on the '0_Contig' column
+        merged_data=pd.merge(contigs, coverage, on='0_Contig', how='inner')
+
+        # Print the merged data
+        print(merged_data)
+
+        # Save the merged data to a new file
+        merged_data.to_csv(output.merged, sep="\t", index=False) 
+
+        # Drop '0_Contig' and 'length' columns
+        merged_data=merged_data.drop(['0_Contig', 'length'], axis=1)
+
+        # Summarize based on 'bin' column
+        summary_df=merged_data.groupby('bin').sum().reset_index()
+
+        # Print the summary DataFrame
+        print(summary_df)
+
+        # Save the summary DataFrame to a new CSV file
+        summary_df.to_csv(output.grouped, sep="\t", index=False)
