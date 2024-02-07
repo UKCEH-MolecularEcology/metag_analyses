@@ -9,7 +9,7 @@ Purpose: Getting coverage for all bins
 
 
 ############################################
-rule taxqual:
+rule bin_coverage:
     input:
         os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt"),
         os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs_coverage.txt")
