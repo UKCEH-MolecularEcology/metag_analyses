@@ -31,16 +31,13 @@ rule file_prep:
         faa=os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa")
     log:
         os.path.join(RESULTS_DIR, "logs/eukulele/{sid}.log")
-    params:
-        dummy=os.path.join(RESULTS_DIR, "eukulele_input/input.done")
     message:
         "Symlinking {wildcards.sid} for eukulele"
     shell:
-        "(date && ln -vs {input.faa} {output.faa} && touch {params.dummy} && date) &> >(tee {log})"
+        "(date && ln -vs {input.faa} {output.faa} && date) &> >(tee {log})"
 
 rule eukulele:
     input:
-#        rules.file_prep.params.dummy
         expand(os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa"), sid=SAMPLES.index)
     output:
         protected(directory(os.path.join(RESULTS_DIR, "eukulele_output")))
