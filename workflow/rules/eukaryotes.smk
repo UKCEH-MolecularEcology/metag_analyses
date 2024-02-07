@@ -38,7 +38,7 @@ rule file_prep:
 
 rule eukulele:
     input:
-        expand(os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa"), sid=SAMPLES.index)
+        expand(os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa"), sid=next(iter(SAMPLES.index)))
     output:
         protected(directory(os.path.join(RESULTS_DIR, "eukulele_output")))
     conda:
@@ -61,7 +61,8 @@ rule eukulele:
 # Merging EUKulele output with coverage (genes and contigs)
 rule merge_cov:
     input:
-        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt")
+        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt"),
+        euks=os.path.join(RESULTS_DIR, "eukulele_output")
     output:
         taxa=os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_all_taxa.txt"),
         euk=os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukaryotes.txt")
@@ -156,7 +157,8 @@ rule euk_abundances:
 
 rule merge_cov_all:
     input:
-        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt")
+        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt"),
+        euks=os.path.join(RESULTS_DIR, "eukulele_output")
     output:
         os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukulele_ALL.txt")
     params:
