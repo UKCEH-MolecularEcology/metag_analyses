@@ -112,7 +112,8 @@ rule merge_contigs_coverage:
         contigs=rules.get_contigs.output.contigs,
         cov=rules.concat_cat_mag_coverage.output.cov
     output:
-        merged=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs_coverage.txt")
+        merged=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_all_contigs_coverage.txt"),
+        grouped=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs_coverage.txt")
     log:
         os.path.join(RESULTS_DIR, "logs/coverage/merge_contigs_coverage.log")
     message:
@@ -134,3 +135,15 @@ rule merge_contigs_coverage:
 
         # Save the merged data to a new file
         merged_data.to_csv(output.merged, sep="\t", index=False) 
+
+        # Drop '0_Contig' and 'length' columns
+        merged_data=merged_data.drop(['0_Contig', 'length'], axis=1)
+
+        # Summarize based on 'bin' column
+        summary_df=merged_data.groupby('bin').sum().reset_index()
+
+        # Print the summary DataFrame
+        print(summary_df)
+
+        # Save the summary DataFrame to a new CSV file
+        summary_df.to_csv(output.grouped, sep="\t", index=False)
