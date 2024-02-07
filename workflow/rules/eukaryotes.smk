@@ -26,19 +26,22 @@ localrules: merge_cov, euk_abundances, merge_cov_all, euk_abundances_all
 # Preparing the files for eukaryote classification
 rule file_prep:
     input:
-        os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa")
+        faa=os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa")
     output:
         faa=os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa")
     log:
         os.path.join(RESULTS_DIR, "logs/eukulele/{sid}.log")
+    params:
+        dummy=os.path.join(RESULTS_DIR, "eukulele_input/input.done")
     message:
         "Symlinking {wildcards.sid} for eukulele"
     shell:
-        "(date && ln -vs {input} {output.faa} && date) &> >(tee {log})"
+        "(date && ln -vs {input.faa} {output.faa} && touch {params.dummy} && date) &> >(tee {log})"
 
 rule eukulele:
     input:
-        expand(os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa"), sid=next(iter(SAMPLES.index)))
+#        rules.file_prep.params.dummy
+        expand(os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa"), sid=SAMPLES.index)
     output:
         protected(directory(os.path.join(RESULTS_DIR, "eukulele_output")))
     conda:
@@ -55,7 +58,7 @@ rule eukulele:
     message:
         "Running EUKULELE"
     shell:
-        "(date && EUKulele all -m mets --sample_dir $(dirname {input}) --out_dir {output[0]} --database {params.db} --scratch {params.scratch} --CPUs {threads} --alignment_choice {params.aligner} --reference_dir {params.ref_dir} && "
+        "(date && EUKulele all -m mets --sample_dir $(dirname {input[0]}) --out_dir {output[0]} --database {params.db} --scratch {params.scratch} --CPUs {threads} --alignment_choice {params.aligner} --reference_dir {params.ref_dir} && "
         "date) &> >(tee {log})"
 
 # Merging EUKulele output with coverage (genes and contigs)
