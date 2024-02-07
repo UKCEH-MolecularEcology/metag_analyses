@@ -11,7 +11,8 @@ Purpose: Getting coverage for all bins
 ############################################
 rule taxqual:
     input:
-        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt")
+        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt"),
+        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs_coverage.txt")
     output:
         touch("status/bin_coverage.done")
 
@@ -93,7 +94,7 @@ rule concat_cat_mag_coverage:
 
 rule get_contigs:
     input:
-        bins=os.path.join(RESULTS_DIR, "bins/finalbins")
+        bins=os.path.join(RESULTS_DIR, "bins/finalbins"),
         src=os.path.join(SRC_DIR, "get_all_contigs.pl")
     output:
         contigs=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs.txt")
@@ -117,4 +118,19 @@ rule merge_contigs_coverage:
     message:
         "Merging the contigs and coverage files for finalbins"
     run:
-    
+        import pandas as pd
+        
+        # reading in the contigs list file
+        contigs=pd.read_csv(input.contigs, sep="\t")
+
+        # reading in the coverage file
+        coverage=pd.read_csv(input.cov, sep="\t")
+
+        # Merge the two dataframes on the '0_Contig' column
+        merged_data=pd.merge(contigs, coverage, on='0_Contig', how='inner')
+
+        # Print the merged data
+        print(merged_data)
+
+        # Save the merged data to a new file
+        merged_data.to_csv(output.merged, sep="\t", index=False) 
