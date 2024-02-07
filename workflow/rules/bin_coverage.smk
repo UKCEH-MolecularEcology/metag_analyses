@@ -82,11 +82,39 @@ rule concat_cat_mag_coverage:
         files = expand(os.path.join(RESULTS_DIR, "bins/finalbins/cat_mags_cov_{sid}.txt"), sid= SAMPLES.index),
         script=os.path.join(SRC_DIR, "mergeTables.pl")
     output:
-        os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt") 
+        cov=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_cov.txt") 
     log:
         out=os.path.join(RESULTS_DIR, "logs/concat_cat_mag_coverage.out.log"),
         err=os.path.join(RESULTS_DIR, "logs/concat_cat_mag_coverage.err.log")
     message:
         "Concatenating the coverage files"
     shell:
-        "(date && perl {input.script} {input.files} {output} && date) 2> {log.err} > {log.out}"
+        "(date && perl {input.script} {input.files} {output.cov} && date) 2> {log.err} > {log.out}"
+
+rule get_contigs:
+    input:
+        bins=os.path.join(RESULTS_DIR, "bins/finalbins")
+        src=os.path.join(SRC_DIR, "get_all_contigs.pl")
+    output:
+        contigs=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs.txt")
+    log:
+        os.path.join(RESULTS_DIR, "logs/coverage/get_contigs.log")
+    conda:
+        os.path.join(ENV_DIR, "perl.yaml")
+    message:
+        "Getting list of all contigs from all final bins"
+    shell:
+        "(date && perl {input.src} {input.bins} > {output.contigs} && date) &> {log}"
+
+rule merge_contigs_coverage:
+    input:
+        contigs=rules.get_contigs.output.contigs,
+        cov=rules.concat_cat_mag_coverage.output.cov
+    output:
+        merged=os.path.join(RESULTS_DIR, "bins/finalbins/finalbins_contigs_coverage.txt")
+    log:
+        os.path.join(RESULTS_DIR, "logs/coverage/merge_contigs_coverage.log")
+    message:
+        "Merging the contigs and coverage files for finalbins"
+    run:
+    
