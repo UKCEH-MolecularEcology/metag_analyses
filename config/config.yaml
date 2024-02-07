@@ -2,8 +2,8 @@
 # STEPS
 
 # Steps to be done
-steps: ["coverage"]
-# steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "functions", "coverage", "seed", "cluster", "amr", "binning"] #, "eukaryotes"] #TODO: "coassembly"
+steps: "eukaryotes"
+#steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "functions", "coverage", "seed", "cluster", "amr", "binning", "eukaryotes"] #TODO: "coassembly"
 
 
 ############################################################

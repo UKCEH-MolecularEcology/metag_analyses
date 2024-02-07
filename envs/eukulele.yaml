@@ -1,4 +1,6 @@
 channels:
+ - conda-forge
  - bioconda
+ - defaults
 dependencies:
  - eukulele=2.0.6
