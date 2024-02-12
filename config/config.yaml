@@ -72,7 +72,7 @@ bracken:
 # https://wwood.github.io/singlem/Installation
 singlem:
   threads: 16
-  db: "/hdd0/susbus/databases"
+  db: "S3.0.5.metapackage20220806.smpkg.zb/payload_directory"
 
 # MEGAHIT
 # https://github.com/voutcn/megahit
