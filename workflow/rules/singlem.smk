@@ -24,7 +24,7 @@ localrules: setup_singlem_db
 # Download singleM database
 rule setup_singlem_db:
     output:
-        db=config["single"]["db"], 
+        db=config["singlem"]["db"], 
         dummy=os.path.join(RESULTS_DIR, "singlem/db.done")
     log:
         os.path.join(RESULTS_DIR, "logs/setup.singlem.db.log")
