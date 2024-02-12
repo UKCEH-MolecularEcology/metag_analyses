@@ -24,7 +24,7 @@ localrules: setup_singlem_db
 # Download singleM database
 rule setup_singlem_db:
     output:
-        db=config["singlem"]["db"], 
+        db=os.path.join(DB_DIR, "singlem"), 
         dummy=os.path.join(RESULTS_DIR, "singlem/db.done")
     log:
         os.path.join(RESULTS_DIR, "logs/setup.singlem.db.log")
@@ -33,8 +33,8 @@ rule setup_singlem_db:
     message:
         "Setup: download singleM database"
     shell:
-        "(date && mkdir -p {output.db}/singlem && "
-        "singlem data --output-directory {output.db}/singlem && "
+        "(date && mkdir -p {output.db} && "
+        "singlem data --output-directory {output.db} && "
         "touch {output.dummy} && date) &> >(tee {log})"
 
 rule run_singlem:
