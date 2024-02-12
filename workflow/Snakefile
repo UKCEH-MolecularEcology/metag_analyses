@@ -47,8 +47,11 @@ if "preprocessing" in STEPS:
 if "taxonomy" in STEPS:
     include:
         "rules/taxonomy.smk"
+    include:
+        "rules/singlem.smk"
     TARGETS += [
-        "status/taxonomy.done"
+        "status/taxonomy.done",
+        "status/singlem.done"
     ]
 
 # Assembly

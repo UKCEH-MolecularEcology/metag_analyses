@@ -69,6 +69,12 @@ bracken:
   bin: "/hdd0/susbus/tools/Bracken/bracken"
   combine: "/hdd0/susbus/tools/Bracken/analysis_scripts/combine_bracken_outputs.py"
 
+# SINGLEM
+# https://wwood.github.io/singlem/Installation
+singlem:
+  threads: 16
+  db: "/hdd0/susbus/databases"
+
 # MEGAHIT
 # https://github.com/voutcn/megahit
 megahit:
