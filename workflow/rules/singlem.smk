@@ -24,12 +24,13 @@ localrules: setup_singlem_db
 # Download singleM database
 rule setup_singlem_db:
     output:
-        db=os.path.join(DB_DIR, "singlem"), 
-        dummy=os.path.join(RESULTS_DIR, "singlem/db.done")
+        db=directory(os.path.join(DB_DIR, "singlem")), 
+        dummy=os.path.join(DB_DIR, "singlem/db.done")
     log:
         os.path.join(RESULTS_DIR, "logs/setup.singlem.db.log")
     conda:
-        os.path.join(ENV_DIR, "singlem.yaml")
+        "singlem"
+#        os.path.join(ENV_DIR, "singlem.yaml")
     message:
         "Setup: download singleM database"
     shell:
@@ -41,14 +42,15 @@ rule run_singlem:
     input:
         in1=lambda wildcards: SAMPLES.loc[wildcards.sid, "sR1"], 
         in2=lambda wildcards: SAMPLES.loc[wildcards.sid, "sR2"],
-        dummy=os.path.join(RESULTS_DIR, "singlem/db.done")
+        dummy=os.path.join(DB_DIR, "singlem/db.done")
     output:
         profile=os.path.join(RESULTS_DIR, "singlem/{sid}_singlem_profile.tsv"),
         table=os.path.join(RESULTS_DIR, "singlem/{sid}_singlem_otu.csv")
     log:
         os.path.join(RESULTS_DIR, "logs/singlem/{sid}.log")
     conda:
-        os.path.join(ENV_DIR, "singlem.yaml")
+        "singlem"
+#        os.path.join(ENV_DIR, "singlem.yaml")
     threads:
         config["singlem"]["threads"]
     params:
@@ -68,7 +70,8 @@ rule summarise_singlem:
     log:
         os.path.join(RESULTS_DIR, "logs/single/combine.log")
     conda:
-        os.path.join(ENV_DIR, "singlem.yaml")
+         "singlem"
+#        os.path.join(ENV_DIR, "singlem.yaml")
     message:
         "Combined all singlem outputs"
     shell:

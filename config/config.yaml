@@ -2,7 +2,8 @@
 # STEPS
 
 # Steps to be done
-steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "functions", "coverage", "seed", "cluster", "amr", "binning", "eukaryotes"] #TODO: "coassembly"
+steps: "taxonomy"
+#steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "functions", "coverage", "seed", "cluster", "amr", "binning", "eukaryotes"] #TODO: "coassembly"
 
 
 ############################################################
@@ -72,7 +73,7 @@ bracken:
 # https://wwood.github.io/singlem/Installation
 singlem:
   threads: 16
-  db: "S3.0.5.metapackage20220806.smpkg.zb/payload_directory"
+  db: "S3.2.1.GTDB_r214.metapackage_20231006.smpkg.zb"
 
 # MEGAHIT
 # https://github.com/voutcn/megahit
