@@ -72,7 +72,7 @@ bracken:
 # SINGLEM
 # https://wwood.github.io/singlem/Installation
 singlem:
-  threads: 16
+  threads: 36
   db: "S3.2.1.GTDB_r214.metapackage_20231006.smpkg.zb"
 
 # MEGAHIT
