@@ -11,7 +11,8 @@ Purpose: To run singlem on raw reads
 ############################################
 rule singlem:
     input:
-        os.path.join(RESULTS_DIR, "singlem/combined_singlem_otu.csv")
+        os.path.join(RESULTS_DIR, "singlem/combined_singlem_otu.csv"),
+        os.path.join(RESULTS_DIR, "singlem/combined_singlem_relab.csv")
     output:
         touch("status/singlem.done")
 
@@ -64,9 +65,11 @@ rule run_singlem:
 
 rule summarise_singlem:
     input:
-        table=expand(os.path.join(RESULTS_DIR, "singlem/{sid}_singlem_otu.csv"), sid=SAMPLES.index) 
+        table=expand(os.path.join(RESULTS_DIR, "singlem/{sid}_singlem_otu.csv"), sid=SAMPLES.index), 
+        profile=expand(os.path.join(RESULTS_DIR, "singlem/{sid}_singlem_profile.tsv"), sid=SAMPLES.index)
     output:
-        df=os.path.join(RESULTS_DIR, "singlem/combined_singlem_otu.csv")
+        df_otu=os.path.join(RESULTS_DIR, "singlem/combined_singlem_otu.csv"),
+        df_relab=os.path.join(RESULTS_DIR, "singlem/combined_singlem_relab.csv")
     log:
         os.path.join(RESULTS_DIR, "logs/single/combine.log")
     conda:
@@ -75,4 +78,6 @@ rule summarise_singlem:
     message:
         "Combined all singlem outputs"
     shell:
-        "(date && singlem summarise --input-otu-tables {input.table} --output-otu-table {output.df} && date) &> >(tee {log})"
+        "(date && singlem summarise --input-otu-tables {input.table} --output-otu-table {output.df_otu} && "
+        "singlem summarise --input-otu-tables {input.table} --input-taxonomic-profiles {input.profile} --output-species-by-site-relative-abundance {output.df_relab} && "
+        "date) &> >(tee {log})"
