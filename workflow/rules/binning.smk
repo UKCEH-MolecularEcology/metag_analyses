@@ -195,5 +195,5 @@ rule semibin:
     message:
         "Running SemiBin2 on concatenated assembly"
     shell:
-        "(date && SemiBin2 multi_easy_bin -i {input.contig} -b {input.bam} -o {output.bins} && date) 2> {log.err} > {log.out}"
+        "(date && SemiBin2 multi_easy_bin -i {input.contig} -b {input.bam} -o {output.bins} -t {threads} && date) 2> {log.err} > {log.out}"
 
