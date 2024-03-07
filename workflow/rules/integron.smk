@@ -11,7 +11,7 @@ Purpose: To run integron_finder on prodigal genes
 ############################################
 rule integrons:
     input:
-        expand(os.path.join(RESULTS_DIR, "integrons/{sid}/integron_finder.out"), sid=SAMPLES.index)
+        expand(os.path.join(RESULTS_DIR, "integrons/{sid}/mysequences.summary"), sid=SAMPLES.index)
     output:
         touch("status/integron.done")
 
@@ -27,7 +27,7 @@ rule find_integrons:
         FAA=os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa"),
         FASTA=os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta")
     output:
-        int1=os.path.join(RESULTS_DIR, "integrons/{sid}/integron_finder.out")
+        int1=os.path.join(RESULTS_DIR, "integrons/{sid}/mysequences.summary")
     conda:
         os.path.join(ENV_DIR, "integron.yaml")
     threads:

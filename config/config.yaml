@@ -93,7 +93,7 @@ prodigal:
   threads: 12
 
 integron:
-  threads: 16
+  threads: 36
 
 # Eukaryotes
 eukulele:
