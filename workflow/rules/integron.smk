@@ -24,8 +24,8 @@ rule integrons:
 # Annotating the genes in assemblies
 rule find_integrons:
     input:
-        FAA=os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa")
-#        FASTA=os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta")
+        FAA=os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa"),
+        FASTA=os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta")
     output:
         int1=os.path.join(RESULTS_DIR, "integrons/{sid}/integron_finder.out")
     conda:
@@ -41,5 +41,5 @@ rule find_integrons:
     message:
         "Running integron_finder on {wildcards.sid}"
     shell:
-        "(date && integron_finder --prot-file {input.FAA} --annot-parser {params.src} --outdir $(dirname {output.int1}) --cpu {threads} && date) &> >(tee {log})"
+        "(date && integron_finder --prot-file {input.FAA} --annot-parser {params.src} --outdir $(dirname {output.int1}) --cpu {threads} {input.FASTA} && date) &> >(tee {log})"
 
