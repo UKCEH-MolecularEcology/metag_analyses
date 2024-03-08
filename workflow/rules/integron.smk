@@ -31,7 +31,7 @@ rule find_integrons:
     conda:
         os.path.join(ENV_DIR, "integron.yaml")
     threads:
-        config['integron']['threads']
+        config["integron"]["threads"]
     params:
         src=os.path.join(SRC_DIR, "integron_parser.py")
     log:

@@ -92,9 +92,12 @@ if "annotation" in STEPS:
         "rules/annotation.smk"
     include:
         "rules/integron.smk"
+    include:
+        "rules/sourmash.smk"
     TARGETS += [
         "status/annotation.done",
-        "status/integron.done"
+        "status/integron.done",
+        "status/sourmash.done"
     ]
 
 # AMR

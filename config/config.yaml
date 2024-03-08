@@ -95,6 +95,9 @@ prodigal:
 integron:
   threads: 36
 
+sourmash:
+  threshold: 1000
+
 # Eukaryotes
 eukulele:
   threads: 64
