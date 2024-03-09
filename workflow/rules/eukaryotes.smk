@@ -34,7 +34,7 @@ rule file_prep:
     message:
         "Symlinking {wildcards.sid} for eukulele"
     shell:
-        "(date && ln -vs {input.faa} {output.faa} && date) &> >(tee {log})"
+        "(date && cp -v {input.faa} {output.faa} && date) &> >(tee {log})"
 
 rule eukulele:
     input:

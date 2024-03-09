@@ -3,7 +3,7 @@
 
 # Steps to be done
 # steps: "taxonomy"
-steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "functions", "coverage", "seed", "cluster", "amr", "binning", "eukaryotes"] #TODO: "coassembly"
+steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning"] #TODO: "function", "eukaryotes", "coassembly"
 
 
 ############################################################
@@ -139,7 +139,7 @@ seed:
 # CLUSTERING
 mmseqs2:
   threads: 72
-  cov: 0.8
+  cov: 0.7
   min_id: 0.5 # use 0.3 for proteins and 0.5 for DNA
   cov_mode: 1 # use 0 for proteins
 
