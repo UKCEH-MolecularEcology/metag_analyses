@@ -34,7 +34,7 @@ rule plasmid_sig:
     message:
         "Generating plasmid signature"
     shell:
-        "(date && sourmash sketch dna -p scaled=100,k=21,k=31,k=51 {input} --name "cryptic_plasmid" -o {output} && date) &> >(tee {log})"
+        "(date && sourmash sketch dna -p scaled=100,k=21,k=31,k=51 {input} --name 'cryptic_plasmid' -o {output} && date) &> >(tee {log})"
 
 rule sample_sketch:
     input:

@@ -11,7 +11,8 @@ Purpose: To run integron_finder on prodigal genes
 ############################################
 rule integrons:
     input:
-        expand(os.path.join(RESULTS_DIR, "integrons/{sid}/mysequences.summary"), sid=SAMPLES.index)
+        expand(os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1.txt"), sid=SAMPLES.index)
+#        expand(os.path.join(RESULTS_DIR, "integrons/{sid}/mysequences.summary"), sid=SAMPLES.index)
     output:
         touch("status/integron.done")
 
@@ -21,7 +22,24 @@ rule integrons:
 
 
 ############################################
-# Annotating the genes in assemblies
+# Annotating the integron genes in assemblies
+rule find_int1:
+    input:
+        FASTA=os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta"),
+        HMM=os.path.join(SUBMODULES, "int1/hmm_model_integron/intI.hmm")
+    output:
+        int1=os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1.txt")
+    conda:
+        os.path.join(ENV_DIR, "hmm.yaml")
+    log:
+        os.path.join(RESULTS_DIR, "logs/integron/int1/{sid}.log")
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
+    message:
+        "Finding the int1 genes in {wildcards.sid}"
+    shell:
+        "(date && nhmmscan --noali --notextw --tblout {output.int1} {input.HMM} {input.FASTA} && date) &> >(tee {log})"
+
 rule find_integrons:
     input:
         FAA=os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa"),
