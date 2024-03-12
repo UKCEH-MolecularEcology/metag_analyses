@@ -11,7 +11,8 @@ Purpose: To run integron_finder on prodigal genes
 ############################################
 rule integrons:
     input:
-        expand(os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1.txt"), sid=SAMPLES.index)
+        expand(os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1.txt"), sid=SAMPLES.index), 
+        expand(os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1_cov.txt"), sid=SAMPLES.index)
 #        expand(os.path.join(RESULTS_DIR, "integrons/{sid}/mysequences.summary"), sid=SAMPLES.index)
     output:
         touch("status/integron.done")
@@ -40,6 +41,23 @@ rule find_int1:
     shell:
         "(date && nhmmscan --noali --notextw --tblout {output.int1} {input.HMM} {input.FASTA} && date) &> >(tee {log})"
 
+rule int1_coverage:
+    input:
+        int1=rules.find_int1.output.int1,
+        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_depth.txt")
+    output:
+        df=os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1_cov.txt")
+    conda:
+        os.path.join(ENV_DIR, "r_env.yaml")
+    log:
+        os.path.join(RESULTS_DIR, "logs/integron/int1/{sid}_cov.log")
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
+    message:
+        "Merging int1 and coverage for {wildcards.sid}"
+    script:
+        os.path.join(SRC_DIR, "int1_cov.R")
+    
 rule find_integrons:
     input:
         FAA=os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa"),
