@@ -12,8 +12,8 @@ Purpose: To run integron_finder on prodigal genes
 rule integrons:
     input:
         expand(os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1.txt"), sid=SAMPLES.index), 
-        expand(os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1_cov.txt"), sid=SAMPLES.index)
-#        expand(os.path.join(RESULTS_DIR, "integrons/{sid}/mysequences.summary"), sid=SAMPLES.index)
+        expand(os.path.join(RESULTS_DIR, "integrons/int1/{sid}/{sid}_int1_cov.txt"), sid=SAMPLES.index),
+        expand(os.path.join(RESULTS_DIR, "integrons/{sid}/mysequences.summary"), sid=SAMPLES.index)
     output:
         touch("status/integron.done")
 
