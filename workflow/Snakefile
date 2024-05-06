@@ -128,10 +128,12 @@ if "binning" in STEPS:
         "rules/dereplicate.smk"
     include:
         "rules/bin_taxqual.smk"
+    include:
+        "rules/semibin.smk"
     TARGETS += [
         "status/cluster.done", 
-        "status/binning.done", 
-        "status/dereplicate.done",
+        "status/binning.done",
+        "status/semibin.done",
         "status/bin_taxqual.done"
     ]
 

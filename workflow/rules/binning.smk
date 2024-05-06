@@ -13,8 +13,8 @@ rule binning:
     input:
         os.path.join(RESULTS_DIR, "bins/metabat"),
         os.path.join(RESULTS_DIR, "bins/metabinner_cov.txt"),
-        os.path.join(RESULTS_DIR, "bins/concoct/concoct_clustering_merged.csv"),
-        os.path.join(RESULTS_DIR, "bins/semibin")
+        os.path.join(RESULTS_DIR, "bins/concoct/concoct_clustering_merged.csv")
+#        os.path.join(RESULTS_DIR, "bins/semibin")
     output:
         touch("status/binning.done")
 
@@ -177,23 +177,23 @@ rule metabinner:
         "mv $(dirname {output})/metabinner_res/* $(dirname {output}) && "
         "date) 2> {log.err} > {log.out}"        
 
-rule semibin:
-    input:
-        contig=os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta"),
-        bam=expand(os.path.join(RESULTS_DIR,"bam/{sid}/cat_assembly_{sid}.bam"), sid=SAMPLES.index)
-    output:
-        bins=directory(os.path.join(RESULTS_DIR, "bins/semibin/"))
-    conda:
-        os.path.join(ENV_DIR, "semibin.yaml")
-    log:
-        out=os.path.join(RESULTS_DIR, "logs/semibin.out.log"),
-        err=os.path.join(RESULTS_DIR, "logs/semibin.err.log")
-    params:
-        env=config["semibin"]["env"]
-    threads:
-        config["semibin"]["threads"]
-    message:
-        "Running SemiBin2 on concatenated assembly"
-    shell:
-        "(date && SemiBin2 multi_easy_bin -i {input.contig} -b {input.bam} -o {output.bins} -t {threads} && date) 2> {log.err} > {log.out}"
-
+#rule semibin:
+#    input:
+#        contig=os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta"),
+#        bam=expand(os.path.join(RESULTS_DIR,"bam/{sid}/cat_assembly_{sid}.bam"), sid=SAMPLES.index)
+#    output:
+#        bins=directory(os.path.join(RESULTS_DIR, "bins/semibin/"))
+#    conda:
+#        os.path.join(ENV_DIR, "semibin.yaml")
+#    log:
+#        out=os.path.join(RESULTS_DIR, "logs/semibin.out.log"),
+#        err=os.path.join(RESULTS_DIR, "logs/semibin.err.log")
+#    params:
+#        env=config["semibin"]["env"]
+#    threads:
+#        config["semibin"]["threads"]
+#    message:
+#        "Running SemiBin2 on concatenated assembly"
+#    shell:
+#        "(date && SemiBin2 multi_easy_bin -i {input.contig} -b {input.bam} -o {output.bins} -t {threads} && date) 2> {log.err} > {log.out}"
+#
