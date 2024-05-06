@@ -48,7 +48,7 @@ rule prepare_dasTool:
         """
         (date && mkdir -p $(dirname {output.metabatout}) && {params.src} -e fa -i {input.metabat} > {output.metabatout} && 
         perl -pe 's/metabat./{params.value}_metabat_/g' {output.metabatout} > t.txt && mv t.txt {output.metabatout} && 
-        perl -pe 's/\t/\t{params.value}_semibin_/g' {input.semibin} > {output.semibinout} && 
+        {params.src} -e fa -i {input.metabat} {input.semibin} > {output.semibinout} && 
         perl -pe 's/,/\t{params.value}_concoct_/g' {input.concoct} | tail -n +2 > {output.concoctout} && date) 2> {log.err} > {log.out}
         """
 #       perl -pe 's/\t/\t{params.value}_metabinner_/g' {input.metabinner} > {output.metabinnerout} &&
