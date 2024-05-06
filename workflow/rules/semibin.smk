@@ -11,7 +11,8 @@ Purpose: To run semibin on concatenated assemblies
 ############################################
 rule smiebin_all:
     input:
-        os.path.join(RESULTS_DIR, "bins/semibin/bins")
+        os.path.join(RESULTS_DIR, "bins/semibin/bins"),
+        os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done")
     output:
         touch("status/semibin.done")
 
@@ -109,3 +110,18 @@ rule semibin:
     shell:
         "(date && SemiBin2 multi_easy_bin -i {input.contig} -b {input.bam} -o {output.bins} -t {threads} && date) 2> {log.err} > {log.out}"
 
+rule unzip_semibin:
+    input:
+        rules.semibin.output.bins
+    output:
+        dummy=os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done")
+    log:
+        out=os.path.join(RESULTS_DIR, "logs/semibin/semibin.unzip.out"),
+        err=os.path.join(RESULTS_DIR, "logs/semibin/semibin.unzip.err")
+    message:
+        "Unzipping the fasta files"
+    shell:
+        "(date && cd {input} && "
+        """find . -type f -name "*.fa.gz" -exec sh -c 'gunzip -c "$1" > "${1%.gz}"' _ {} \\; && """
+        "touch {output.dummy} && date) 2> {log.err} > {log.out}"
+ 
