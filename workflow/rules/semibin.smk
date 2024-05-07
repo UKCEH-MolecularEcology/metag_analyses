@@ -9,7 +9,7 @@ Purpose: To run semibin on concatenated assemblies
 
 
 ############################################
-rule smiebin_all:
+rule semibin_all:
     input:
         os.path.join(RESULTS_DIR, "bins/semibin/bins"),
         os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done"),

@@ -39,10 +39,10 @@ rule ass_cat_drep:
 rule prepare_dasTool:
     input:
         metabat=rules.metabat2.output,
-        concoct=rules.concoct.output,
+        concoct=rules.concoct.output
 #        metabinner=rules.metabinner.output
 #        semibin=os.path.join(RESULTS_DIR, "bins/semibin/bins"),
-        dummy=os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done")
+#        dummy=os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done")
     output:
         metabatout=os.path.join(RESULTS_DIR, "bins/dastool/metabat_das.tsv"),
         concoctout=os.path.join(RESULTS_DIR, "bins/dastool/concoct_das.tsv"),
@@ -62,7 +62,6 @@ rule prepare_dasTool:
         """
         (date && mkdir -p $(dirname {output.metabatout}) && {params.src} -e fa -i {input.metabat} > {output.metabatout} && 
         perl -pe 's/metabat./{params.value}_metabat_/g' {output.metabatout} > t.txt && mv t.txt {output.metabatout} && 
-#        {params.src} -e fa -i {input.semibin}/bins > {output.semibinout} && 
         perl -pe 's/,/\t{params.value}_concoct_/g' {input.concoct} | tail -n +2 > {output.concoctout} && date) 2> {log.err} > {log.out}
         """
 #       perl -pe 's/\t/\t{params.value}_metabinner_/g' {input.metabinner} > {output.metabinnerout} &&

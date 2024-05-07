@@ -118,10 +118,14 @@ rule cat_filter_length:
         config['filter_length']['threads']
     log:
         os.path.join(RESULTS_DIR, "logs/filter/length.log")
+    params:
+        filter=os.path.join(SRC_DIR, "filter_contigs.py")
     message:
         "Removing contigs less than 1.5K"
     shell:
-        "(date && seqkit seq -j {threads} -o {output} -m 1499 {input} && date) &> >(tee {log})"
+        "(date && {params.filter} {input} {output} && date) &> >(tee {log})"
+#        """(date && bioawk -c fastx '{{ if (length($seq) >= 1500) {{ print ">"$name; print $seq }} }}' && date ) &> >(tee {log})"""
+#        "(date && seqkit seq -j {threads} -o {output} -m 1499 {input} && date) &> >(tee {log})"
 
 rule cat_bin_mapping_index:
     input:
