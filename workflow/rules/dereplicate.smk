@@ -21,6 +21,20 @@ rule dereplicate:
 
 
 ############################################
+# Concatetnating the assemblies for binning
+rule ass_cat_drep:
+    input:
+        expand(os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}_modified.fasta"), sid=SAMPLES.index)
+    output:
+        os.path.join(RESULTS_DIR, "assembly/cat_assembly_drep.fasta")
+    log:
+        os.path.join(RESULTS_DIR, "logs/assembly/concatenation.log")
+    message:
+        "Concatenating all assemblies"
+    shell:
+        "(date && cat {input} > {output} && date) &> >(tee {log})"
+
+
 # Dereplicating the bins
 rule prepare_dasTool:
     input:
@@ -60,7 +74,7 @@ rule dasTool:
         concoct=rules.prepare_dasTool.output.concoctout,
 #        metabinner=rules.prepare_dasTool.output.metabinnerout,
 #        semibin=rules.prepare_dasTool.output.semibinout,
-        cont=rules.cat_filter_length.output
+        cont=rules.ass_cat_drep.output
     output:
         os.path.join(RESULTS_DIR, "bins/dastool/das_DASTool_summary.tsv")
     conda:
