@@ -33,9 +33,7 @@ rule modify_fasta:
     message:
         "Adding filename to fasta headers: {wildcards.sid}"
     shell:
-        "(date && filename={wildcards.sid} && "
-        """awk -v filename="$filename" '/^>/ {{ print filename":"$1; next }} 1' {input} > {output} && """
-        "date) &> >(tee {log})"
+        """(date && filename={wildcards.sid} && awk -v filename="$filename" '/^>/ {{ print filename":"$1; next }} 1' {input} > {output} && date) &> >(tee {log})"""
 
 ## Concatetnating the assemblies for binning 
 #rule ass_cat:

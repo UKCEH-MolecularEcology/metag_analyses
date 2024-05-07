@@ -1,7 +1,4 @@
-#!/bin/python
-
 import sys
-from Bio import SeqIO
 
 # Check if the correct number of command-line arguments is provided
 if len(sys.argv) != 3:
@@ -12,12 +9,31 @@ if len(sys.argv) != 3:
 input_file = sys.argv[1]
 output_file = sys.argv[2]
 
-# Open input and output files
-with open(output_file, "w") as out_f:
-    # Iterate over each record in the input file
-    for record in SeqIO.parse(input_file, "fasta"):
-        # Check if the sequence length is >= 1500 bp
-        if len(record.seq) >= 1500:
-            # Write the record to the output file
-            SeqIO.write(record, out_f, "fasta")
+try:
+    # Open input and output files
+    with open(input_file, "r") as in_f, open(output_file, "w") as out_f:
+        # Initialize variables to track header and sequence
+        header = ""
+        sequence = ""
+        # Iterate over each line in the input file
+        for line in in_f:
+            # Strip whitespace from the line
+            line = line.strip()
+            # Check if the line is a header line
+            if line.startswith("s"):
+                # Write the previous sequence to the output file
+                if len(sequence) >= 1500:
+                    out_f.write(f">{header}\n{sequence}\n")
+                # Reset the header and sequence variables
+                header = line
+                sequence = ""
+            else:
+                # Append the line to the current sequence
+                sequence += line
+        # Write the last sequence to the output file
+        if len(sequence) >= 1500:
+            out_f.write(f">{header}\n{sequence}\n")
+    print("Processing complete")
+except Exception as e:
+    print(f"An error occurred: {e}")
 
