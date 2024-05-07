@@ -12,7 +12,8 @@ Purpose: To run semibin on concatenated assemblies
 rule smiebin_all:
     input:
         os.path.join(RESULTS_DIR, "bins/semibin/bins"),
-        os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done")
+        os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done"),
+        os.path.join(RESULTS_DIR, "bins/semibin/finalbins")
     output:
         touch("status/semibin.done")
 
@@ -124,4 +125,58 @@ rule unzip_semibin:
         "(date && cd {input} && "
         """find . -type f -name "*.fa.gz" -exec sh -c 'gunzip -c "$1" > "${1%.gz}"' _ {} \\; && """
         "touch {output.dummy} && date) 2> {log.err} > {log.out}"
- 
+
+rule semibin_checkm:
+    input:
+        os.path.join(RESULTS_DIR, "bins/semibin/bins")
+    output:
+        os.path.join(RESULTS_DIR, "bins/semibin_dastool_checkm.tsv")
+    conda:
+        os.path.join(ENV_DIR, "checkm.yaml")
+    log:
+        out=os.path.join(RESULTS_DIR, "logs/dasTool_checkm_semibin.out.log"),
+        err=os.path.join(RESULTS_DIR, "logs/dasTool_checkm_semibin.err.log")
+    threads:
+        config["checkm"]["threads"]
+    message:
+        "Running CheckM on semibin output"
+    shell:
+        """
+        (date && checkm lineage_wf -t {threads} -f {output} --tab_table -x fa {input}/bins $(dirname {output})/semibin_dastool_checkm && date) 2> {log.err} > {log.out}
+        """
+
+rule semibin_drep_prepare:
+    input:
+        check=rules.semibin_checkm.output
+    output:
+        temp=temp(os.path.join(RESULTS_DIR, "bins/semibin_checkm_temp.tsv")),
+        final=os.path.join(RESULTS_DIR, "bins/semibin_checkmbeforedrep.tsv")
+    shell:
+        """
+        awk '{{print $1".fa,"$13","$14}}' {input.check} | perl -pe "s/Bin.*\n//g" > {output.temp} && 
+        (echo "genome,completeness,contamination" && cat {output.temp}) > {output.final}
+        """
+       
+rule semibin_drep:
+    input:
+        check=rules.semibin_drep_prepare.output.final,
+        bins=os.path.join(RESULTS_DIR, "bins/semibin/bins")
+    output:
+        temp=directory(os.path.join(RESULTS_DIR, "bins/drep/semibin/dereplicated_genomes")),
+        final=directory(os.path.join(RESULTS_DIR, "bins/semibin/finalbins"))
+    conda:
+        os.path.join(ENV_DIR, "drep.yaml")
+    log:
+        out=os.path.join(RESULTS_DIR, "logs/drep/drep.out.log"),
+        err=os.path.join(RESULTS_DIR, "logs/drep/drep.err.log")
+    params:
+        comp=config["drep"]["comp"],
+        cont=config["drep"]["cont"]
+    threads:
+        config["drep"]["threads"]
+    message:
+        "Running dRep on all semibin bins"
+    shell:
+        "(date && "
+        "dRep dereplicate $(dirname {output.temp}) -p {threads} -comp {params.comp} -con {params.cont} --genomeInfo {input.check} -g {input.bins}/bins/*fa && "
+        "cp -r {output.temp} {output.final} && date) 2> {log.err} > {log.out}"

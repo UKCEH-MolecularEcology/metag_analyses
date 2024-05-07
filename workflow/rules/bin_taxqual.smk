@@ -22,10 +22,24 @@ rule taxqual:
 
 
 ############################################
+rule collect_bins:
+    input:
+        all=os.path.join(RESULTS_DIR, "bins/finalbins"),
+        semibin=os.path.join(RESULTS_DIR, "bins/semibin/finalbins")
+    output:
+        bins=directory(os.path.join(RESULTS_DIR, "bins/all_finalbins"))
+    message:
+        "putting all the bins in one place"
+    shell:
+        "(date && "
+        "cp -v {input.all}/*.fa {output.bins}/. && "
+        "cp -v {input.semibin}/*.fa {output.bins}/. && "
+        "date) &> >(tee {log})"
+
 # GTDBTK taxonomy
 rule gtdbtk:
     input:
-        rules.drep.output.final
+        rules.collect_bins.output.bins
     output:
         directory(os.path.join(RESULTS_DIR, "bins/gtdbtk_final"))
     log:
@@ -60,7 +74,7 @@ rule checkm_db:
 # Checking bin quality
 rule checkm_final:
     input:
-        drep=rules.drep.output.final,
+        drep=rules.collect_bins.output.bins,
         db=rules.checkm_db.output[0]
     output:
         tsv=os.path.join(RESULTS_DIR, "bins/checkm2/quality_report.tsv")

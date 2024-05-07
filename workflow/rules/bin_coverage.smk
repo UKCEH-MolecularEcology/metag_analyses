@@ -25,7 +25,7 @@ rule bin_coverage:
 # CONCATENATING MAGS
 rule concatenate_mags:
     input:
-        mags=os.path.join(RESULTS_DIR, "bins/finalbins")
+        mags=os.path.join(RESULTS_DIR, "bins/all_finalbins")    # os.path.join(RESULTS_DIR, "bins/finalbins")
     output:
         os.path.join(RESULTS_DIR, "concat/cat_mags.fa")
     message:
