@@ -153,7 +153,7 @@ rule semibin_drep_prepare:
         final=os.path.join(RESULTS_DIR, "bins/semibin_checkmbeforedrep.tsv")
     shell:
         """
-        awk '{{print $1".fa,"$13","$14}}' {input.check} | perl -pe "s/Bin.*\n//g" > {output.temp} && 
+        awk '{{print $1".fa,"$13","$14}}' {input.check} | tail -n+2 > {output.temp} && 
         (echo "genome,completeness,contamination" && cat {output.temp}) > {output.final}
         """
        
@@ -167,8 +167,8 @@ rule semibin_drep:
     conda:
         os.path.join(ENV_DIR, "drep.yaml")
     log:
-        out=os.path.join(RESULTS_DIR, "logs/drep/drep.out.log"),
-        err=os.path.join(RESULTS_DIR, "logs/drep/drep.err.log")
+        out=os.path.join(RESULTS_DIR, "logs/drep/drep.semibin.out.log"),
+        err=os.path.join(RESULTS_DIR, "logs/drep/drep.semibin.err.log")
     params:
         comp=config["drep"]["comp"],
         cont=config["drep"]["cont"]

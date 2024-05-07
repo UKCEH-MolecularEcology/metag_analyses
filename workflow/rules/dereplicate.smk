@@ -89,11 +89,10 @@ rule dasTool:
     message:
         "Running DasTool"
     shell:
-        """
-        (date && 
-        {params.src} -i {input.concoct},{input.metabat} -l concoct,metabat -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads} && 
-        date) 2> {log.err} > {log.out}        
-        """
+        "(date && "
+        "{params.src} -i {input.concoct},{input.metabat} -l concoct,metabat -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads} && "
+        "date) 2> {log.err} > {log.out}"        
+      
 # {params.src} -i {input.concoct},{input.metabat},{input.semibin} -l concoct,metabat,semibin -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads}
 
 rule checkm:
