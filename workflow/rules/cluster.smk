@@ -33,7 +33,7 @@ rule modify_fasta:
     message:
         "Adding filename to fasta headers: {wildcards.sid}"
     shell:
-        """(date && filename={wildcards.sid} && awk -v filename="$filename" '/^>/ {{ print filename":"$1; next }} 1' {input} > {output} && date) &> >(tee {log})"""
+        """(date && filename={wildcards.sid} && awk -v filename="$name" '/^>/ {{ sub(">", ">" filename ":"); }} 1' {input} > {output} && date) &> >(tee {log})"""
 
 ## Concatetnating the assemblies for binning 
 #rule ass_cat:
@@ -95,7 +95,7 @@ rule ass_mmseqs2:
 # Concatetnating the non-redundant assemblies for binning
 rule cat_ass_mmseqs2:
     input:
-        expand(os.path.join(RESULTS_DIR, "mmseqs/{sid}/{sid}_rep_seq.fasta"), sid=SAMPLES.index)
+        expand(os.path.join(RESULTS_DIR, "mmseqs/{sid}/{sid}_modified.fasta"), sid=SAMPLES.index) # expand(os.path.join(RESULTS_DIR, "mmseqs/{sid}/{sid}_rep_seq.fasta"), sid=SAMPLES.index)
     output:
         os.path.join(RESULTS_DIR, "assembly/cat_assembly.fasta")
     log:

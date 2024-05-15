@@ -20,7 +20,7 @@ try:
             # Strip whitespace from the line
             line = line.strip()
             # Check if the line is a header line
-            if line.startswith("s"):
+            if line.startswith(">s"):
                 # Write the previous sequence to the output file
                 if len(sequence) >= 1500:
                     out_f.write(f">{header}\n{sequence}\n")

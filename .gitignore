@@ -159,3 +159,5 @@ localDB/*
 *.Rhistory*
 Rhistory**
 **.Rhistory**
+*localDB/.ncbirc*
+**locablDB*
