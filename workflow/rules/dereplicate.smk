@@ -26,7 +26,7 @@ rule ass_cat_drep:
     input:
         expand(os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}_modified.fasta"), sid=SAMPLES.index)
     output:
-        os.path.join(RESULTS_DIR, "assembly/cat_assembly_drep.fasta")
+        os.path.join(RESULTS_DIR, "assembly/cat_assembly_drep.fasta")  # "/prj/DECODE/socd/results/assembly/modified_cat_assembly_drep.fasta" 
     log:
         os.path.join(RESULTS_DIR, "logs/assembly/concatenation.log")
     message:
@@ -62,7 +62,7 @@ rule prepare_dasTool:
         """
         (date && mkdir -p $(dirname {output.metabatout}) && {params.src} -e fa -i {input.metabat} > {output.metabatout} && 
         perl -pe 's/metabat./{params.value}_metabat_/g' {output.metabatout} > t.txt && mv t.txt {output.metabatout} && 
-        perl -pe 's/,/\t{params.value}_concoct_/g' {input.concoct} | tail -n +2 > {output.concoctout} && date) 2> {log.err} > {log.out}
+        perl -pe 's/,/\t{params.value}_concoct_/g' {input.concoct} | tail -n +2 | sed 's/>s/s/g' > {output.concoctout} && date) 2> {log.err} > {log.out}
         """
 #       perl -pe 's/\t/\t{params.value}_metabinner_/g' {input.metabinner} > {output.metabinnerout} &&
 
