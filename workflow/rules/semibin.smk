@@ -179,4 +179,6 @@ rule semibin_drep:
     shell:
         "(date && "
         "dRep dereplicate $(dirname {output.temp}) -p {threads} -comp {params.comp} -con {params.cont} --genomeInfo {input.check} -g {input.bins}/bins/*fa && "
-        "cp -r {output.temp} {output.final} && date) 2> {log.err} > {log.out}"
+        "cp -r {output.temp} {output.final} && "
+        """cd {output.final} && for filename in *.fa; do awk -v fname="$(basename -s '.fa' "$filename")" '/^>/ {{print $0 "_" fname; next}} {{print}}' "$filename" > "temp.fa" && mv "temp.fa" "$filename"; done && """
+        "date) 2> {log.err} > {log.out}"

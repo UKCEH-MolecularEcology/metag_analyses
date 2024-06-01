@@ -13,7 +13,8 @@ rule binning:
     input:
         os.path.join(RESULTS_DIR, "bins/metabat"),
         os.path.join(RESULTS_DIR, "bins/metabinner_cov.txt"),
-        os.path.join(RESULTS_DIR, "bins/concoct/concoct_clustering_merged.csv")
+        os.path.join(RESULTS_DIR, "bins/concoct/concoct_clustering_merged.csv"),
+        os.path.join(RESULTS_DIR, "bins/concoct_bins")
 #        os.path.join(RESULTS_DIR, "bins/semibin")
     output:
         touch("status/binning.done")
@@ -101,6 +102,24 @@ rule concoct:
         "(date && concoct --composition_file {input.contig} --coverage_file {input.cov} -b $(dirname {output})/concoct -t {threads} && "
         "merge_cutup_clustering.py $(dirname {output})/concoct_clustering_gt1000.csv > {output} && "
         "date) 2> {log.err} > {log.out}"        
+
+rule concoct_bins:
+    input:
+        cluster=os.path.join(RESULTS_DIR,"bins/concoct/concoct_clustering_merged.csv"),
+        fa=os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta")
+    output:
+        directory(os.path.join(RESULTS_DIR,"bins/concoct_bins"))
+    conda:
+        os.path.join(ENV_DIR, "concoct.yaml")
+    log:
+        out=os.path.join(RESULTS_DIR, "logs/concoct_bins.out.log"),
+        err=os.path.join(RESULTS_DIR, "logs/concoct_bins.err.log")
+    message:
+        "Extracting concoct bins"
+    shell:
+        "(date && mkdir {output[0]} && "
+        "extract_fasta_bins.py {input.fa} {input.cluster} --output_path {output} && "
+        "date) 2> {log.err} > {log.out}"
 
 rule metabinner_install:
     output:
