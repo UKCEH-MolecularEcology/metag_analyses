@@ -119,6 +119,7 @@ rule concoct_bins:
     shell:
         "(date && mkdir {output[0]} && "
         "extract_fasta_bins.py {input.fa} {input.cluster} --output_path {output} && "
+        """cd {output[0]} && for filename in *.fa; do awk -v fname="concoct" '/^>/ {{print $0 "_" fname; next}} {{print}}' "$filename" | sed 's/>>s/>s/g/' > "temp.fa" && mv "temp.fa" "$filename"; done && """
         "date) 2> {log.err} > {log.out}"
 
 rule metabinner_install:

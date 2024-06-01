@@ -31,7 +31,8 @@ rule concatenate_mags:
     message:
         "Concatenating all dereplicated MAGS"
     shell:
-        "(date && cat {input}/*.fa > {output} && date)"
+        "(date && cat {input}/*.fa > {output} && "
+        "sed -i 's/>>s/>s/g' {output} && date)"
 
 
 rule mags_mapping_all:
