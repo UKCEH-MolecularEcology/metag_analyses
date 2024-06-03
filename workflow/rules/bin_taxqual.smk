@@ -94,7 +94,7 @@ rule checkm_final:
     message:
         "Running Final Checkm on dereplicated output"
     shell:
-        "(date && "
+        "(date && mkdir -p $(dirname $(dirname {output.tsv}))/checkm2_tmp && chmod -R 777 $(dirname $(dirname {output.tsv}))/checkm2_tmp && "
         "export CHECKM2DB={params.db} && "
-        "{params.checkm2} predict --tmpdir $(dirname {output.tsv})/tmp --threads {threads} -x {params.ext} --input {input.drep} --output-directory $(dirname {output.tsv}) --force && "
+        "{params.checkm2} predict --tmpdir $(dirname $(dirname {output.tsv}))/checkm2_tmp  --threads {threads} -x {params.ext} --input {input.drep} --output-directory $(dirname {output.tsv}) --force && "
         "date) &> >(tee {log})"
