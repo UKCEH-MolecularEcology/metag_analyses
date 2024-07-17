@@ -32,6 +32,9 @@ samples: "config/100_samples.tsv" # USER_INPUT
 trim_galore:
   threads: 16
 
+quast:
+  threads: 8
+
 # FILTERING 
 filter:
   fasta: "/hdd0/susbus/databases/hg38/GRCh38_latest_genomic.fna" # Downloaded on 2023-11-16 from https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz

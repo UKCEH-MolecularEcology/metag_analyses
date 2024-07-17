@@ -19,7 +19,7 @@ rule preprocessing:
         expand(os.path.join(RESULTS_DIR, "preprocessed/trimmed/{sid}/{sid}_val_{rid}.fq.gz"), sid=SAMPLES.index, rid=["1", "2"]),
         expand(os.path.join(RESULTS_DIR, "preprocessed/fastqc/{sid}_filtered.{rid}_fastqc.zip"), sid=SAMPLES.index, rid=["R1", "R2"]),
         os.path.join(RESULTS_DIR, "preprocessed/multiqc/fastqc/multiqc_report.html"),
-        expand(os.path.join(RESULTS_DIR, "preprocessed/quast/{sid}/report.tsv"), sid=SAMPLES.index)
+        os.path.join(RESULTS_DIR, "preprocessed/quast")
     output:
         touch("status/preprocessing.done")
 
@@ -157,9 +157,9 @@ rule multiqc_fastqc:
 # Running QC on contigs
 rule analysis_quast:
     input:
-        os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta")
+        expand(os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta"), sid=SAMPLES.index)
     output:
-        os.path.join(RESULTS_DIR, "preprocessed/quast/{sid}/report.tsv")
+        directory(os.path.join(RESULTS_DIR, "preprocessed/quast")
     log:
         "logs/analysis.quast.{sid}.log"
     wildcard_constraints:
@@ -174,6 +174,6 @@ rule analysis_quast:
         "Analysis: metaQUAST: {input}"
     shell:
         "(date && "
-        "metaquast.py {params.params} --threads {threads} {input} -o $(dirname {output}) && "
+        "metaquast.py {params.params} --threads {threads} {input} -o {output} && "
         "date) &> {log}"
 
