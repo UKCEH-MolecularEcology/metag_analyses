@@ -18,7 +18,8 @@ rule preprocessing:
     input:
         expand(os.path.join(RESULTS_DIR, "preprocessed/trimmed/{sid}/{sid}_val_{rid}.fq.gz"), sid=SAMPLES.index, rid=["1", "2"]),
         expand(os.path.join(RESULTS_DIR, "preprocessed/fastqc/{sid}_filtered.{rid}_fastqc.zip"), sid=SAMPLES.index, rid=["R1", "R2"]),
-        os.path.join(RESULTS_DIR, "preprocessed/multiqc/fastqc/multiqc_report.html")
+        os.path.join(RESULTS_DIR, "preprocessed/multiqc/fastqc/multiqc_report.html"),
+        expand(os.path.join(RESULTS_DIR, "preprocessed/quast/{sid}/report.tsv"), sid=SAMPLES.index)
     output:
         touch("status/preprocessing.done")
 
@@ -134,26 +135,6 @@ rule fastqc:
     shell:
         "fastqc -q -f fastq -t {threads} -o $(dirname {output.zip}) {input} &> {log}"
 
-#rule multiqc_fastqc:
-#    input:
-##         lambda wildcards: expand(os.path.join(RESULTS_DIR, "preprocessed/fastqc/{{sid}}/{sid}_{rid}_fastqc.zip"), sid="|".join(SAMPLES.index), rid=["R1", "R2"])
-#        expand(os.path.join(RESULTS_DIR, "preprocessed/fastqc/{{sid}}/{sid}_{rid}_fastqc.zip"), sid=list(SAMPLES.index), rid=["R1", "R2"])
-#    output:
-#        html=os.path.join(RESULTS_DIR, "preprocessed/multiqc/fastqc/multiqc_report.html"),
-#        stat=os.path.join(RESULTS_DIR, "preprocessed/multiqc/fastqc/multiqc_data/multiqc_fastqc.txt"),
-#    log:
-#        os.path.join(RESULTS_DIR, "multiqc/fastqc/multiqc.log")
-#    threads:
-#        config["fastqc"]["threads"]
-#    conda:
-#        os.path.join(ENV_DIR, "multiqc.yaml")
-#    message:
-#        "MultiQC (FastQC)"
-#    wildcard_constraints:
-#        sid="|".join(SAMPLES.index)
-#    shell:
-#        "multiqc --interactive -p -f -m fastqc -o $(dirname {output.html}) $(dirname {input[0]}) &> {log}"
-
 rule multiqc_fastqc:
     input:
         lambda wildcards: expand(os.path.join(RESULTS_DIR, "preprocessed/fastqc/{sid}_filtered.{rid}_fastqc.zip"), sid=samples, rid=["R1", "R2"])
@@ -172,4 +153,27 @@ rule multiqc_fastqc:
         "MultiQC (FastQC)"
     shell:
         "multiqc --interactive -p -f -m fastqc -o $(dirname {output.html}) $(dirname {input[0]}) &> {log}"
+
+# Running QC on contigs
+rule analysis_quast:
+    input:
+        os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta")
+    output:
+        os.path.join(RESULTS_DIR, "preprocessed/quast/{sid}/report.tsv")
+    log:
+        "logs/analysis.quast.{sid}.log"
+    wildcard_constraints:
+        sid="|".join(samples)
+    threads:
+        config["quast"]["threads"]
+    params:
+        params="--max-ref-number 0 --min-contig 0 --contig-thresholds 0,1000,2000,5000"
+    conda:
+        os.path.join(ENV_DIR, "quast.yaml")
+    message:
+        "Analysis: metaQUAST: {input}"
+    shell:
+        "(date && "
+        "metaquast.py {params.params} --threads {threads} {input} -o $(dirname {output}) && "
+        "date) &> {log}"
 
