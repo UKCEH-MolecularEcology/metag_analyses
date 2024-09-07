@@ -11,8 +11,8 @@ Purpose: Getting coverage for all bins
 ############################################
 rule bin_coverage:
     input:
-        os.path.join(RESULTS_DIR, "bins/coverage/finalbins_cov.txt"),
-        os.path.join(RESULTS_DIR, "bins/coverage/finalbins_contigs_coverage.txt")
+        os.path.join(RESULTS_DIR, "bins/coverage/all_finalbins_cov.txt"),
+        os.path.join(RESULTS_DIR, "bins/coverage/all_finalbins_contigs_coverage.txt")
     output:
         touch("status/bin_coverage.done")
 
@@ -33,7 +33,6 @@ rule concatenate_mags:
     shell:
         "(date && cat {input}/*.fa > {output} && "
         "sed -i 's/>>s/>s/g' {output} && date)"
-
 
 rule mags_mapping_all:
     input:
@@ -84,7 +83,7 @@ rule concat_cat_mag_coverage:
         files = expand(os.path.join(RESULTS_DIR, "bins/coverage/cat_mags_cov_{sid}.txt"), sid= SAMPLES.index),
         script=os.path.join(SRC_DIR, "mergeTables.pl")
     output:
-        cov=os.path.join(RESULTS_DIR, "bins/coverage/finalbins_cov.txt") 
+        cov=os.path.join(RESULTS_DIR, "bins/coverage/all_finalbins_cov.txt") 
     log:
         out=os.path.join(RESULTS_DIR, "logs/concat_cat_mag_coverage.out.log"),
         err=os.path.join(RESULTS_DIR, "logs/concat_cat_mag_coverage.err.log")
@@ -95,10 +94,10 @@ rule concat_cat_mag_coverage:
 
 rule get_contigs:
     input:
-        bins=os.path.join(RESULTS_DIR, "bins/finalbins"),
+        bins=os.path.join(RESULTS_DIR, "bins/all_finalbins"),
         src=os.path.join(SRC_DIR, "get_all_contigs.pl")
     output:
-        contigs=os.path.join(RESULTS_DIR, "bins/coverage/finalbins_contigs.txt")
+        contigs=os.path.join(RESULTS_DIR, "bins/coverage/all_finalbins_contigs.txt")
     log:
         os.path.join(RESULTS_DIR, "logs/coverage/get_contigs.log")
     conda:
@@ -113,8 +112,8 @@ rule merge_contigs_coverage:
         contigs=rules.get_contigs.output.contigs,
         cov=rules.concat_cat_mag_coverage.output.cov
     output:
-        merged=os.path.join(RESULTS_DIR, "bins/coverage/finalbins_all_contigs_coverage.txt"),
-        grouped=os.path.join(RESULTS_DIR, "bins/coverage/finalbins_contigs_coverage.txt")
+        merged=os.path.join(RESULTS_DIR, "bins/coverage/all_finalbins_all_contigs_coverage.txt"),
+        grouped=os.path.join(RESULTS_DIR, "bins/coverage/all_finalbins_contigs_coverage.txt")
     log:
         os.path.join(RESULTS_DIR, "logs/coverage/merge_contigs_coverage.log")
     message:
