@@ -3,8 +3,8 @@
 
 # Steps to be done
 # steps: "taxonomy"
-steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning"] #TODO: "function", "eukaryotes", "coassembly"
-
+# steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning"] #TODO: "function", "eukaryotes", "coassembly"
+steps: ["traits", "coverage"]
 
 ############################################################
 # INPUT

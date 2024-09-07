@@ -166,6 +166,15 @@ if "seed" in STEPS:
         "status/seed.done"
     ]
 
+
+# Traits
+if "traits" in STEPS:
+    include:
+        "rules/microtrait.smk"
+    TARGETS += [
+        "status/microtrait.done"
+    ]
+
 # No targets
 if len(TARGETS) == 0:
     raise Exception('You are not serious. Nothing to be done? Really?')

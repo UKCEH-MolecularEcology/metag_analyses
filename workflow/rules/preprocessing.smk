@@ -159,9 +159,9 @@ rule analysis_quast:
     input:
         expand(os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}.fasta"), sid=SAMPLES.index)
     output:
-        directory(os.path.join(RESULTS_DIR, "preprocessed/quast")
+        directory(os.path.join(RESULTS_DIR, "preprocessed/quast"))
     log:
-        "logs/analysis.quast.{sid}.log"
+        os.path.join(RESULTS_DIR, "logs/analysis.quast.log")
     wildcard_constraints:
         sid="|".join(samples)
     threads:
