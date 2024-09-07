@@ -171,8 +171,11 @@ if "seed" in STEPS:
 if "traits" in STEPS:
     include:
         "rules/microtrait.smk"
+    include:
+        "rules/metathermo.smk"
     TARGETS += [
-        "status/microtrait.done"
+        "status/microtrait.done",
+        "status/metathermo.done"
     ]
 
 # No targets
