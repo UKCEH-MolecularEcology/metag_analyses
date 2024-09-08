@@ -26,7 +26,7 @@ localrules:
 ############################################
 rule mag_prodigal:
     input:
-        os.path.join(DATA_DIR, "bins/all_finalbins/{genome}.fa")
+        os.path.join(RESULTS_DIR, "bins/all_finalbins/{genome}.fa")
     output:
         protein = os.path.join(RESULTS_DIR, "Prodigal/{genome}.faa"),
         gff = os.path.join(RESULTS_DIR, "Prodigal/{genome}.gff"),

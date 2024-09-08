@@ -5,6 +5,8 @@
 ############################## LOG
 sink(file=file(snakemake@log[["out"]], open="wt"), type=c("output", "message"))
 
+export TMPDIR = snakemake@output[["rds"]])
+
 ############################## LIBS
 # loading library
 library(microtrait)
