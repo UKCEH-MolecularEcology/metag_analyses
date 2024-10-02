@@ -3,8 +3,8 @@
 
 # Steps to be done
 # steps: "taxonomy"
-# steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning"] #TODO: "function", "eukaryotes", "coassembly"
-steps: ["traits", "coverage"]
+# steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning", "antismash"] #TODO: "function", "eukaryotes", "coassembly"
+steps: ["antismash"] # TODO - "traits" # , "coverage"]
 
 ############################################################
 # INPUT
@@ -193,3 +193,6 @@ drep:
 gtdbtk:
   threads: 64
   path: "/hdd0/susbus/databases/gtdbtk/release214"
+
+antismash:
+  threads: 8

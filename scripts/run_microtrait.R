@@ -5,7 +5,8 @@
 ############################## LOG
 sink(file=file(snakemake@log[["out"]], open="wt"), type=c("output", "message"))
 
-export TMPDIR = snakemake@output[["rds"]])
+# Set TMPDIR using R's Sys.setenv
+Sys.setenv(TMPDIR = dirname(snakemake@output[["rds"]]))
 
 ############################## LIBS
 # loading library
@@ -85,7 +86,7 @@ print(rds_files)
 genomeset_results = tryCatch({
   make.genomeset.results(rds_files = rds_files,
                          ids = sub(".microtrait.rds", "", basename(rds_files)),
-                         ncores = 24)
+                         ncores = ncores)
 }, error = function(e) {
   message("Error in make.genomeset.results: ", e$message, "\n")
   NULL

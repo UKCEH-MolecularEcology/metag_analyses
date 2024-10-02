@@ -178,6 +178,14 @@ if "traits" in STEPS:
         "status/metathermo.done"
     ]
 
+# antiSMASH
+if "antismash" in STEPS:
+    include:
+        "rules/antismash.smk"
+    TARGETS += [
+        "status/antismash.done"
+    ]
+
 # No targets
 if len(TARGETS) == 0:
     raise Exception('You are not serious. Nothing to be done? Really?')
