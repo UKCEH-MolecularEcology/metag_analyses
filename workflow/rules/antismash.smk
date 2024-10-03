@@ -7,7 +7,7 @@ Latest modification:
 Purpose: To run antiSMASH on MAGs
 """
 
-FINAL_MAGS=glob_wildcards(os.path.join(RESULTS_DIR, ""bins/all_finalbins/{mags}.fa")).mags
+FINAL_MAGS=glob_wildcards(os.path.join(RESULTS_DIR, "bins/all_finalbins/{mags}.fa")).mags
 
 
 ############################################
