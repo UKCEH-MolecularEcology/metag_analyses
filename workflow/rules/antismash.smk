@@ -52,7 +52,7 @@ rule bins_antismash:
     message:
         "Running antiSMASH for all MAGS"
     shell:
-        "(date && antismash --cpus {threads} --genefinding-tool prodigal --fullhmmer --pfam2go --asf --cb-knownclusters --clusterhmmer --cf-create-clusters {input.mags} --output-dir $(dirname {output}) && "
+        "(date && antismash --cpus {threads} --genefinding-tool prodigal --fullhmmer --pfam2go --asf --cb-knownclusters --clusterhmmer {input.mags} --output-dir $(dirname {output}) && "
         "date) &> >(tee {log})"
 
 ## aggregating the checkpoint values
