@@ -7,14 +7,13 @@ Latest modification:
 Purpose: To run antiSMASH on MAGs
 """
 
-MAGS=glob_wildcards(os.path.join(DATA_DIR, "mags/{mags}.fa")).mags
+FINAL_MAGS=glob_wildcards(os.path.join(RESULTS_DIR, ""bins/all_finalbins/{mags}.fa")).mags
 
 
 ############################################
 rule antismash:
     input:
-        os.path.join(RESULTS_DIR, "antismash/db_downloaded.done"),
-        expand(os.path.join(RESULTS_DIR, "antismash/{mag}/knownclusterblastoutput.txt"), mag=MAGS)
+        expand(os.path.join(RESULTS_DIR, "antismash/{genome}/knownclusterblastoutput.txt"), genome=FINAL_MAGS)
     output:
         touch("status/antismash.done")
 
@@ -40,15 +39,16 @@ rule download_antismash_db:
 # antiSMASH 
 rule bins_antismash:
     input:
-        mags=os.path.join(RESULTS_DIR, "bins/all_finalbins/{mag}.fa")
+        mags=os.path.join(RESULTS_DIR, "bins/all_finalbins/{genome}.fa"),
+        dummy=os.path.join(RESULTS_DIR, "antismash/db_downloaded.done")
     output:
-        os.path.join(RESULTS_DIR, "antismash/{mag}/knownclusterblastoutput.txt")
+        os.path.join(RESULTS_DIR, "antismash/{genome}/knownclusterblastoutput.txt")
     conda:
         os.path.join(ENV_DIR, "antismash.yaml")
     threads:
         config['antismash']['threads']
     log:
-        os.path.join(RESULTS_DIR, "logs/antismash.{mag}.log")
+        os.path.join(RESULTS_DIR, "logs/antismash.{genome}.log")
     message:
         "Running antiSMASH for all MAGS"
     shell:
