@@ -13,7 +13,7 @@ FINAL_MAGS=glob_wildcards(os.path.join(RESULTS_DIR, "bins/all_finalbins/{mags}.f
 ############################################
 rule antismash:
     input:
-        expand(os.path.join(RESULTS_DIR, "antismash/{genome}/knownclusterblastoutput.txt"), genome=FINAL_MAGS)
+        expand(os.path.join(RESULTS_DIR, "antismash/{genome}/{genome}.zip"), genome=FINAL_MAGS)
     output:
         touch("status/antismash.done")
 
@@ -42,7 +42,7 @@ rule bins_antismash:
         mags=os.path.join(RESULTS_DIR, "bins/all_finalbins/{genome}.fa"),
         dummy=os.path.join(RESULTS_DIR, "antismash/db_downloaded.done")
     output:
-        os.path.join(RESULTS_DIR, "antismash/{genome}/knownclusterblastoutput.txt")
+        os.path.join(RESULTS_DIR, "antismash/{genome}/{genome}.zip")
     conda:
         os.path.join(ENV_DIR, "antismash.yaml")
     threads:
