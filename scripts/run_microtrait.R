@@ -2,6 +2,13 @@
 
 # https://github.com/ukaraoz/microtrait
 
+## if library errors happen uncomment the below
+##.libPaths(c("/home/susbus/R/x86_64-pc-linux-gnu-library/4.4",
+##            "/usr/local/lib/R/site-library",
+##            "/usr/lib/R/site-library",
+##            "/usr/lib/R/library")) 
+
+
 ############################## LOG
 sink(file=file(snakemake@log[["out"]], open="wt"), type=c("output", "message"))
 

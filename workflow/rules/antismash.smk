@@ -40,6 +40,7 @@ rule download_antismash_db:
 rule bins_antismash:
     input:
         mags=os.path.join(RESULTS_DIR, "bins/all_finalbins/{genome}.fa"),
+#        gff=os.path.join(RESULTS_DIR, "Prodigal/{genome}.gff"),
         dummy=os.path.join(RESULTS_DIR, "antismash/db_downloaded.done")
     output:
         os.path.join(RESULTS_DIR, "antismash/{genome}/{genome}.zip")
@@ -52,8 +53,11 @@ rule bins_antismash:
     message:
         "Running antiSMASH for all MAGS"
     shell:
-        "(date && antismash --cpus {threads} --genefinding-tool prodigal --fullhmmer --pfam2go --asf --cb-knownclusters --clusterhmmer {input.mags} --output-dir $(dirname {output}) && "
+        "(date && antismash --cpus {threads} --genefinding-tool prodigal --minimal {input.mags} --output-dir $(dirname {output}) && "
         "date) &> >(tee {log})"
+
+# "(date && antismash --cpus {threads} --genefinding-tool prodigal --asf --cb-knownclusters --clusterhmmer {input.ma
+# "(date && antismash --cpus {threads} --genefinding-tool prodigal --fullhmmer --pfam2go --asf --cb-knownclusters --clusterhmmer {input.mags} --output-dir $(dirname {output}) && "
 
 ## aggregating the checkpoint values
 #def antiSMASH_aggregate(wildcards):

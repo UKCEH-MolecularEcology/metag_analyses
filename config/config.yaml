@@ -195,4 +195,4 @@ gtdbtk:
   path: "/hdd0/susbus/databases/gtdbtk/release214"
 
 antismash:
-  threads: 8
+  threads: 16
