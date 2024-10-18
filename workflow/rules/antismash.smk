@@ -41,7 +41,7 @@ rule bin_prodigal:
     input:
         os.path.join(RESULTS_DIR, "bins/all_finalbins/{genome}.fa")
     output:
-        protein = os.path.join(RESULTS_DIR, "Prodigal/{genome}.faa"),
+#        protein = os.path.join(RESULTS_DIR, "Prodigal/{genome}.faa"),
         gbk=os.path.join(RESULTS_DIR, "Prodigal/{genome}.gbk")
     params:
         prefix = "{genome}"
@@ -51,13 +51,13 @@ rule bin_prodigal:
         config["prodigal"]["threads"]
     log:
         out=os.path.join(RESULTS_DIR, "logs/prodigal/gbk_{genome}.out.log"),
-        err=os.path.join(RESULTS_DIR, "logs/prodigal/{gbk_genome}.err.log")
+        err=os.path.join(RESULTS_DIR, "logs/prodigal/gbk_{genome}.err.log")
     message:
         "Let's first create a GBK for {wildcards.genome}"
     shell:
         """
         (date &&
-        prodigal -a {output.protein} -f gbk -i {input} -o {output.gbk} -p anon -q &&
+        prodigal -f gbk -i {input} -o {output.gbk} -p anon -q &&
         date) 2> {log.err} > {log.out}
         """
 
