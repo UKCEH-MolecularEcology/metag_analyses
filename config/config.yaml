@@ -4,7 +4,7 @@
 # Steps to be done
 # steps: "taxonomy"
 # steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning", "antismash"] #TODO: "function", "eukaryotes", "coassembly"
-steps: ["antismash"] # TODO - "traits" # , "coverage"]
+steps: ["traits", "antismash"] # TODO - "traits" # , "coverage"]
 
 ############################################################
 # INPUT

@@ -13,7 +13,7 @@
 sink(file=file(snakemake@log[["out"]], open="wt"), type=c("output", "message"))
 
 # Set TMPDIR using R's Sys.setenv
-Sys.setenv(TMPDIR = dirname(snakemake@output[["rds"]]))
+# Sys.setenv(TMPDIR = dirname(snakemake@output[["rds"]]))
 
 ############################## LIBS
 # loading library
