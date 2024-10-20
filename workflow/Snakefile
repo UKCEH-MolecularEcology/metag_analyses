@@ -70,6 +70,14 @@ if "contig_taxonomy" in STEPS:
         "status/contig_taxonomy.done"
     ]
 
+# SYLPH
+if "sylph" in STEPS:
+    include:
+        "rules/sylph.smk"
+    TARGETS += [
+        "status/sylph.done"
+    ]
+
 # Kaiju
 if "kaiju" in STEPS:
     include:

@@ -4,7 +4,7 @@
 # Steps to be done
 # steps: "taxonomy"
 # steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning", "antismash"] #TODO: "function", "eukaryotes", "coassembly"
-steps: ["traits", "antismash"] # TODO - "traits" # , "coverage"]
+steps: ["sylph", "antismash"] # TODO - "traits" # , "coverage"]
 
 ############################################################
 # INPUT
@@ -196,3 +196,11 @@ gtdbtk:
 
 antismash:
   threads: 16
+
+# SYLPH
+# https://github.com/bluenote-1577/sylph
+sylph:
+  threads: 48
+  gtdb_url: "http://faust.compbio.cs.cmu.edu/sylph-stuff/gtdb-r220-c200-dbv1.syldb"
+  imgvr_url: "http://faust.compbio.cs.cmu.edu/sylph-stuff/imgvr_c200_v0.3.0.syldb"
+  fundb_url: "http://faust.compbio.cs.cmu.edu/sylph-stuff/fungi-refseq-2024-07-25-c200-v0.3.syldb"

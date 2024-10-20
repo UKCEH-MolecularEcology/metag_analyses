@@ -4,3 +4,6 @@
 [submodule "submodules/checkm2"]
 	path = submodules/checkm2
 	url = https://github.com/chklovski/CheckM2
+[submodule "submodules/multismash"]
+	path = submodules/multismash
+	url = https://github.com/zreitz/multismash.git

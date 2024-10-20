@@ -57,7 +57,7 @@ rule bin_prodigal:
     shell:
         """
         (date &&
-        prodigal -f gbk -i {input} -o {output.gbk} -p anon -q &&
+        prodigal -f gbk -i {input} -o {output.gbk} -q &&
         date) 2> {log.err} > {log.out}
         """
 
@@ -78,7 +78,7 @@ rule bins_antismash:
     message:
         "Running antiSMASH for all MAGS"
     shell:
-        "(date && antismash --cpus {threads} --minimal {input.gbk} --output-dir $(dirname {output}) && "
+        "(date && antismash --cpus {threads} --genefinding-tool none --minimal {input.gbk} --output-dir $(dirname {output}) && "
         "date) &> >(tee {log})"
 
 # "(date && antismash --cpus {threads} --genefinding-tool prodigal --asf --cb-knownclusters --clusterhmmer {input.ma
