@@ -11,7 +11,7 @@ Purpose: To run SYLPH on reads to profile prokaryotes, viruses and fungi
 ############################################
 rule sylph:
     input:
-        os.path.join(RESULTS_DIR, "sylph/profiling_prokaryotes.tsv")
+        expand(os.path.join(RESULTS_DIR, "sylph/profiling_{profiles}.tsv"), profiles=["prokaryotes", "viruses", "fungi"])
     output:
         touch("status/sylph.done")
 
@@ -62,7 +62,7 @@ rule prok_sylph:
         sid="|".join(SAMPLES.index)
     shell:
         "(date && "
-        "sylph profile {input.gtdb} -1 {input.sr1} -2 {input.sr2} -t {threads} > profiling.tsv && "
+        "sylph profile {input.gtdb} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "
         "date) &> >(tee {log})"
 
 rule viral_sylph:
@@ -84,7 +84,7 @@ rule viral_sylph:
         sid="|".join(SAMPLES.index)
     shell:
         "(date && "
-        "sylph profile {input.imgvr} -1 {input.sr1} -2 {input.sr2} -t {threads} > profiling.tsv && "
+        "sylph profile {input.imgvr} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "
         "date) &> >(tee {log})"  
 
 rule fungal_sylph:
@@ -106,6 +106,6 @@ rule fungal_sylph:
         sid="|".join(SAMPLES.index)
     shell:
         "(date && "
-        "sylph profile {input.imgvr} -1 {input.sr1} -2 {input.sr2} -t {threads} > profiling.tsv && "
+        "sylph profile {input.fundb} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "
         "date) &> >(tee {log})"
 
