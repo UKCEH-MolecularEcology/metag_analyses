@@ -11,7 +11,9 @@ Purpose: To run eggnog on proteins
 ############################################
 rule eggnog:
     input:
-        expand(os.path.join(RESULTS_DIR, "eggnog/{sid}/{sid}.emapper.annotations"), sid=SAMPLES.index)
+        expand(os.path.join(RESULTS_DIR, "eggnog/{sid}/{sid}.emapper.annotations"), sid=SAMPLES.index),
+        expand(os.path.join(RESULTS_DIR, "eggnog/{sid}/{sid}_antibiotic_biosynthesis.txt"), sid=SAMPLES.index),
+        os.path.join(RESULTS_DIR, "eggnog/merged_antibiotic_biosynthesis.txt")
     output:
         touch("status/eggnog.done")
 
@@ -84,3 +86,90 @@ rule emapper_final:
         "(date && "
         "emapper.py --data_dir {params.db} --annotate_hits_table {input} --no_file_comments -o $(echo {output} | sed 's/.emapper.annotations//g' ) --cpu {threads} --dbmem && "
         "date) &> >(tee {log})"
+
+
+# ANTIBIOTIC BIOSYNTHESIS GENE SEARCH
+rule identify_abx_biosynthesis:
+    input:
+        annotation=os.path.join(RESULTS_DIR, "eggnog/{sid}/{sid}.emapper.annotations"),
+        gene_cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt")
+    output:
+        kegg=os.path.join(RESULTS_DIR, "eggnog/{sid}/{sid}_antibiotic_biosynthesis.txt")
+    params:
+        keywords=config["kegg_ids"]
+    message:
+        "Searching for Antibiotic biosynthesis genes in {wildcards.sid}"
+    run:
+        import pandas as pd
+        import re
+        import os
+        
+        # Define column names based on eggnog output
+        column_names = [
+            'query', 'seed_ortholog', 'evalue', 'score', 
+            'eggNOG_OGs', 'max_annot_lvl', 'COG_category', 
+            'Description', 'Preferred_name', 'GOs', 
+            'EC', 'KEGG_ko', 'KEGG_Pathway', 'KEGG_Module', 
+            'KEGG_Reaction', 'KEGG_rclass', 'BRITE', 
+            'KEGG_TC', 'CAZy', 'BiGG_Reaction', 'PFAMs'
+        ]
+
+        # Read the eggNOG annotations file
+        annotations_df = pd.read_csv(input.annotation, sep='\t', comment='#', names=column_names, on_bad_lines = 'skip')
+        print(annotations_df.head())
+
+        # Create an empty list to store results
+        results = []
+
+        # Reading in the keywords
+        keywords=params.keywords
+        print(keywords)
+
+        # Get sample name from wildcards
+        sample_name = wildcards.sid  # Accessing wildcards here is correct
+
+        # Iterate through the annotations DataFrame to find matches
+        for index, row in annotations_df.iterrows():
+            if pd.notnull(row['KEGG_Pathway']):
+                if re.search(keywords, row['KEGG_Pathway']):
+                    contig_id = row['query']
+                    matching_keywords = re.findall(keywords, row['KEGG_Pathway'])
+                    for keyword in matching_keywords:
+                        results.append((contig_id, sample_name, keyword))
+
+        # Create a DataFrame from the results
+        results_df = pd.DataFrame(results, columns=['contig_id', 'sample_name', 'keyword'])
+        print(results_df.head())
+
+        # Read the gene coverage data
+        coverage_df = pd.read_csv(input.gene_cov, sep='\s+', header=None, usecols=[1, 2], names=['contig_id', 'coverage'])
+        print(coverage_df.head())
+
+        # Merge the results with the coverage data
+        merged_df = pd.merge(results_df, coverage_df, on='contig_id', how='left')
+
+        # Save to a file
+        merged_df.to_csv(output.kegg, sep='\t', index=False)
+
+rule merge_abx_biosynthesis:
+    input:
+        expand(os.path.join(RESULTS_DIR, "eggnog/{sid}/{sid}_antibiotic_biosynthesis.txt"), sid=SAMPLES.index)
+    output:
+        os.path.join(RESULTS_DIR, "eggnog/merged_antibiotic_biosynthesis.txt")
+    run:
+        import pandas as pd
+
+        # Create an empty list to store DataFrames
+        dfs = []
+
+        # Read each input file and append the DataFrame to the list
+        for file in input[0]:
+            df = pd.read_csv(file, sep='\t')
+            dfs.append(df)
+
+        # Concatenate all DataFrames in the list
+        merged_df = pd.concat(dfs, ignore_index=True)
+
+        # Save the merged DataFrame to a file
+        merged_df.to_csv(output[0], sep='\t', index=False)
+
