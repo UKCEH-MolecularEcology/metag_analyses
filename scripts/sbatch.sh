@@ -40,4 +40,4 @@ conda activate ${SMK_ENV}
 # run the pipeline
 snakemake -s ${SMK_SMK} --cores ${SMK_CORES} --local-cores 1 \
 --configfile ${SMK_CONFIG} --use-conda --conda-prefix ${CONDA_PREFIX}/pipeline \
---cluster-config ${SMK_SLURM} --cluster "${SMK_CLUSTER}" --jobs "${SMK_JOBS}" --rerun-incomplete -rp
+--cluster-config ${SMK_SLURM} --cluster "${SMK_CLUSTER}" --jobs "${SMK_JOBS}" --rerun-incomplete -rpn
