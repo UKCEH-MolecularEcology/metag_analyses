@@ -73,7 +73,10 @@ rule index:
     message:
         "Indexing the filtering fasta file"
     resources:
-        time = "4:00:00"
+        time="4:00:00",
+        mem_mb=48000
+    threads:
+        48
     shell:
         "(date && bwa index {input} -p {params.idx_prefix} && date) &> {log}"
 
