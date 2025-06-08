@@ -41,7 +41,7 @@ rule seed_diamond:
     message:
         "Running SEED-mapper on {wildcards.sid}"
     resources:
-        time = "8:00:00"
+        runtime="8:00:00"
     shell:
         "(date && mkdir -p $(dirname {output}) && mkdir -p {params.tmpdir} && "
         "diamond blastx --db {params.dmnd_db} -q {input.fasta} -a {output.daa} -t {params.tmpdir} -k 1 --threads {threads} && "
