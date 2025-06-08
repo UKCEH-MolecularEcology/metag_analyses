@@ -40,7 +40,8 @@ latency-wait: 60
 # number of times to restart failing jobs
 restart-times: 0
 # execute snakemake rules with the given submit command
-cluster: "sbatch -p {cluster.partition} -q {cluster.qos} -N 1 -n 1 -c {threads} -t {cluster.time} -J {cluster.job-name}"
+executor: "slurm"
+# cluster: "sbatch -p {cluster.partition} -q {cluster.qos} -N 1 -n 1 -c {threads} -t {cluster.time} -J {cluster.job-name}"
 # max. number of cluster/drmaa jobs per second
 max-jobs-per-second: 1
 # max. number of job status checks per second
