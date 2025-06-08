@@ -55,7 +55,7 @@ rule kraken2:
     message:
         "Running kraken2 on {wildcards.sid}"
     resources:
-        runtime="6:00:00"
+        runtime=360
     shell:
         "(date && kraken2 --threads {threads} --db {params.db} --confidence {params.confidence} --paired --output {output.summary} --report {output.report} {input} && date) &> >(tee {log})"
 #        "(date && kraken2 --threads {threads} --db {params.db} --paired --output {output.summary} --report {output.report} {input} && date) &> >(tee {log})"
@@ -102,7 +102,7 @@ rule bracken:
     message:
         "Running kraken & bracken for {wildcards.sid}"
     resources:
-        runtime="6:00:00"
+        runtime=360
     shell:
         "(date && {params.bracken} -d {params.db} -i {input.report} -o {output.bracken} -w {output.report} -r {params.read} -l {params.level} && date)  &> >(tee {log})"
 
@@ -118,7 +118,7 @@ rule remove_uncultured:
     message:
         "Removing 'uncultured' taxa from bracken output from {wildcards.sid} due to combining issues"
     resources:
-        runtime="0:30:00"
+        runtime=30
     shell:
         "(date && grep -v 'uncultured' {input.bracken} | grep -v 'endosymbionts' | grep -v 'Incertae Sedis' > {output.edited} && date) &> >(tee {log})"
 
@@ -138,7 +138,7 @@ rule combine_bracken:
     message:
         "Combining all the output from BRACKEN"
     resources:
-        runtime="2:00:00"
+        runtime=120
     shell:
         "(date && python {params.combine} --files {input.bracken} -o {output.out} && date)  &> >(tee {log})"
 
@@ -159,7 +159,7 @@ rule mpa_report:
     message:
         "Creating mpa-style report for {wildcards.sid}"
     resources:
-        runtime="2:00:00"
+        runtime=120
     shell:
         "(date && kreport2mpa.py -r {input.report} -o {output.mpa} && date)  &> >(tee {log})"
 
@@ -177,7 +177,7 @@ rule combine_mpa:
     message:
         "Creating a combined mpa-style report"
     resources:
-        runtime="2:00:00"
+        runtime=120
     shell:
         "(date && {params.combine} -i {input.mpa} -d $(dirname {output.combined}) && date)  &> >(tee {log})"
 

@@ -36,7 +36,7 @@ rule download_eggnogDB:
     message:
         "Setup: EggNOG database"
     resources:
-        runtime="12:00:00"
+        runtime=720
     shell:
         "(date && mkdir -p {params.path} && "
         "download_eggnog_data.py -y --data_dir {params.path} && "
@@ -62,7 +62,7 @@ rule emapper:
     message:
         "Running EggNog-mapper on {wildcards.sid}"
     resources:
-        runtime="12:00:00"
+        runtime=720
     shell:
         "(date && mkdir -p $(dirname {output}) && "
         "emapper.py -m diamond --data_dir {params.db} --itype {params.itype} --no_file_comments --cpu {threads} -i {input.fasta} -o {wildcards.sid} --output_dir $(dirname {output}) && "
@@ -87,7 +87,7 @@ rule emapper_final:
     message:
         "Running EggNog-mapper annotations on {wildcards.sid}"
     resources:
-        runtime="12:00:00"
+        runtime=720
     shell:
         "(date && "
         "emapper.py --data_dir {params.db} --annotate_hits_table {input} --no_file_comments -o $(echo {output} | sed 's/.emapper.annotations//g' ) --cpu {threads} --dbmem && "
@@ -106,7 +106,7 @@ rule identify_abx_biosynthesis:
     message:
         "Searching for Antibiotic biosynthesis genes in {wildcards.sid}"
     resources:
-        runtime="4:00:00"
+        runtime=240
     run:
         import pandas as pd
         import re
@@ -165,7 +165,7 @@ rule merge_abx_biosynthesis:
     output:
         os.path.join(RESULTS_DIR, "eggnog/merged_antibiotic_biosynthesis.txt")
     resources:
-        runtime="2:00:00"
+        runtime=120
     run:
         import pandas as pd
 

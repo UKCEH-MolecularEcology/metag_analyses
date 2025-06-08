@@ -50,7 +50,7 @@ rule trim_galore_pe:
     message:
         "Trimming paired end reads for {wildcards.sid}"
     resources:
-        runtime="6:00:00"
+        runtime=360
     shell:
         "(date && "
          "trim_galore -j {threads} {params.extra} --basename {wildcards.sid} -o $(dirname {output.fasta_fwd}) --paired {input} &&"
@@ -73,7 +73,7 @@ rule index:
     message:
         "Indexing the filtering fasta file"
     resources:
-        runtime="4:00:00",
+        runtime=240,
         mem_mb=48000
     threads:
         48
@@ -99,7 +99,7 @@ rule map_to_mask:
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     resources:
-        runtime="6:00:00",
+        runtime=360,
         mem_mb=204800
     shell:
         """
@@ -133,7 +133,7 @@ rule bam_to_fastq:
     message:
         "Getting fastq files from BAM for {wildcards.sid}"
     resources:
-        runtime="6:00:00"
+        runtime=360
     shell:
         "(date && bamToFastq -i {input} -fq {output.r1} -fq2 {output.r2} && date) &> {log}"
 
@@ -156,7 +156,7 @@ rule fastqc:
     message:
         "FastQC: {wildcards.sid}"
     resources:
-        runtime="2:00:00"
+        runtime=120
     shell:
         "fastqc -q -f fastq -t {threads} -o $(dirname {output.zip}) {input} &> {log}"
 
@@ -177,7 +177,7 @@ rule multiqc_fastqc:
     message:
         "MultiQC (FastQC)"
     resources:
-        runtime="1-00:00:00"
+        runtime=1440
     shell:
         "multiqc --interactive -p -f -m fastqc -o $(dirname {output.html}) $(dirname {input[0]}) &> {log}"
 
@@ -200,7 +200,7 @@ rule analysis_quast:
     message:
         "Analysis: metaQUAST: {input}"
     resources:
-        runtime="1-00:00:00"
+        runtime=1440
     shell:
         "(date && "
         "metaquast.py {params.params} --threads {threads} {input} -o {output} && "

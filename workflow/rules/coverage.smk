@@ -45,7 +45,7 @@ rule mapping_index:
     message:
         "Indexing assembly from {wildcards.sid}"
     resources:
-        runtime="4:00:00"
+        runtime=240
     shell:
         "(date && bwa index {input} -p {params.idx_prefix} && date) &> {log}"
 
@@ -70,7 +70,7 @@ rule mapping:
     message:
         "Mapping short reads to {wildcards.sid} assembly"
     resources:
-        runtime="12:00:00"
+        runtime=720
     shell:
         "(date && "
         "bwa mem -t {threads} {params.idx_prefix} {input.sr1} {input.sr2} | "
@@ -93,7 +93,7 @@ rule summarise_depth:
     message:
         "Getting coverage for {wildcards.sid}"
     resources:
-        runtime="8:00:00"
+        runtime=480
     shell:
         "(date && "
         "jgi_summarize_bam_contig_depths --outputDepth {output.depth} --pairedContigs {output.paired} {input} && "
@@ -113,7 +113,7 @@ rule contig_length:
     message:
         "Getting the contig lengths for {wildcards.sid}"
     resources:
-        runtime="4:00:00"
+        runtime=240
     shell:
         "(date && perl {params.calc} {input.asm} > {output.length} && date ) &> {log}"
 
@@ -136,7 +136,7 @@ rule gene_depth:
     message:
         "Estimating gene length and depth for {wildcards.sid}"
     resources:
-        runtime="10:00:00"
+        runtime=600
     shell:
         """
         TMP_FILE=$(mktemp --tmpdir={params.tmp} -t "annotation_cov_XXXXXX.bed")
@@ -165,7 +165,7 @@ rule contig_gene_link:
     message:
         "Linking genes to contig IDs from FAA: {wildcards.sid}"
     resources:
-        runtime="2:00:00"
+        runtime=120
     shell:
         "(date && grep '>' {input.faa} | cut -f1,9 -d ' ' | sed 's/>//g' | cut -f1 -d ';' | sed -e 's/ID=//g' > {output.txt} && "
         "join -1 2 -2 1 <(sort -k2,2 {output.txt}) <(sort -k1,1 {input.average}) > {output.gene_cov} && " 

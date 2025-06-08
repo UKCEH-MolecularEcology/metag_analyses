@@ -34,7 +34,7 @@ rule file_prep:
     message:
         "Symlinking {wildcards.sid} for eukulele"
     resources:
-        runtime="0:30:00"
+        runtime=30
     shell:
         "(date && cp -v {input.faa} {output.faa} && date) &> >(tee {log})"
 
@@ -57,7 +57,7 @@ rule eukulele:
     message:
         "Running EUKULELE"
     resources:
-        runtime="2-00:00:00"
+        runtime=2880
     shell:
         "(date && EUKulele all -m mets --sample_dir $(dirname {input[0]}) --out_dir {output[0]} --database {params.db} --scratch {params.scratch} --CPUs {threads} --alignment_choice {params.aligner} --reference_dir {params.ref_dir} && "
         "date) &> >(tee {log})"
@@ -79,7 +79,7 @@ rule merge_cov:
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     resources:
-        runtime="6:00:00"
+        runtime=360
     run:
         tax=pd.read_csv(params.tax, header=0, sep="\t", index_col=0)
         cov=pd.read_csv(input.cov, header=None, sep=" ")
@@ -122,7 +122,7 @@ rule euk_abundances:
     message:
         "Merging all eukaryote abundances for all samples"
     resources:
-        runtime="2:00:00"
+        runtime=120
     run:
         # dependencies
         from functools import reduce
@@ -176,7 +176,7 @@ rule merge_cov_all:
     message:
         "Merging all EUKulele taxonomy with coverage for {wildcards.sid}"
     resources:
-        runtime="2:00:00"
+        runtime=120
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     run:
@@ -207,7 +207,7 @@ rule euk_abundances_all:
     message:
         "Merging all taxa abundances"
     resources:
-        runtime="2:00:00"
+        runtime=120
     run:
         # dependencies
         from functools import reduce

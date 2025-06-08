@@ -44,7 +44,7 @@ rule kaiju_classify:
     message:
         "Running KAIJU against the nr_protein database"
     resources:
-        runtime="8:00:00"
+        runtime=480
     shell:
         "(date && "
         "kaiju -v -z {threads} -t {params.nodes} -f {params.fmi} -i {input.FASTA} -o {output.out} && "
@@ -66,7 +66,7 @@ rule kaiju_table:
     message:
         "Converting kaiju output to table"
     resources:
-        runtime="4:00:00"
+        runtime=240
     shell:
         "(date && "
         "kaiju2table -t {params.nodes} -n {params.names} -r {config[kaiju][level]} -o {output} {input} -l superkingdom,phylum,class,order,family,genus,species && "

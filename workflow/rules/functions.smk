@@ -35,7 +35,7 @@ rule install_magiclamp:
     message:
         "Setup: install Magiclamp"
     resources:
-        runtime="6:00:00"
+        runtime=360
     shell:
         "script=$(realpath {params.script}) && cd {params.path} && ${{script}} && touch {output}"
 
@@ -56,7 +56,7 @@ rule magiclamp:
     message:
         "Running MagicLamps from Magiclamp on {wildcards.sid}"
     resources:
-        runtime="12:00:00"
+        runtime=720
     shell:
         "(date && export PATH=$PATH:{params.path} && "
         "MagicLamp.py LithoGenie -bin_dir $(dirname {input.contigs}) -bin_ext fasta -out {output} -t {threads} --norm && date) &> >(tee {log})" 

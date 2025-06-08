@@ -39,7 +39,7 @@ rule prodigal:
     message:
         "Running PRODIGAL on {wildcards.sid}"
     resources:
-        runtime="4:00:00"
+        runtime=240
     shell:
         "(date && prodigal -a {output.FAA} -p meta -i {input.FASTA} -f gff -o {output.GFF} && date) &> >(tee {log})"
 

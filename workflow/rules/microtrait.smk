@@ -50,6 +50,6 @@ rule run_microtrait:
     message:
         "running microtrait"
     resources:
-        runtime="12:00:00"
+        runtime=720
     script:
         os.path.join(SRC_DIR, "run_microtrait.R")
