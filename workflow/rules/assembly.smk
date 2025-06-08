@@ -36,6 +36,8 @@ rule megahit:
         os.path.join(RESULTS_DIR, "logs/megahit.{sid}.log")
     message:
         "Running MEGAHIT on {wildcards.sid}"
+    resources:
+        time="2-00:00:00"
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     benchmark:

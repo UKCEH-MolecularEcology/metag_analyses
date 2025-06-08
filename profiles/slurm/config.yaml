@@ -37,7 +37,6 @@ use-conda: True
 conda-prefix: "/home/susbus/tools/conda_envs/metag" # USER_INPUT
 # wait given seconds if an output file of a job is not present after the job finished
 latency-wait: 60
-
 # number of times to restart failing jobs
 restart-times: 0
 # execute snakemake rules with the given submit command

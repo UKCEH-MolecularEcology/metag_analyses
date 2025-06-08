@@ -43,11 +43,13 @@ rule run_microtrait:
     output:
         rds = os.path.join(RESULTS_DIR, "microtrait/genomeset_results.rds")
     conda:
-        "/hdd0/susbus/tools/conda_envs/r_env"
+        "/home/susbus/tools/conda_envs/r_env"
 #        os.path.join(ENV_DIR, "microtrait.yaml")
     log:
         out = os.path.join(RESULTS_DIR, "logs/microtrait.log")
     message:
         "running microtrait"
+    resources:
+        time="12:00:00"
     script:
         os.path.join(SRC_DIR, "run_microtrait.R")

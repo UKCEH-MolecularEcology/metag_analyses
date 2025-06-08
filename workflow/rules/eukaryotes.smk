@@ -33,6 +33,8 @@ rule file_prep:
         os.path.join(RESULTS_DIR, "logs/eukulele/{sid}.log")
     message:
         "Symlinking {wildcards.sid} for eukulele"
+    resources:
+        time="0:30:00"
     shell:
         "(date && cp -v {input.faa} {output.faa} && date) &> >(tee {log})"
 
@@ -54,6 +56,8 @@ rule eukulele:
         ref_dir=config["eukulele"]["ref_dir"]
     message:
         "Running EUKULELE"
+    resources:
+        time="2-00:00:00"
     shell:
         "(date && EUKulele all -m mets --sample_dir $(dirname {input[0]}) --out_dir {output[0]} --database {params.db} --scratch {params.scratch} --CPUs {threads} --alignment_choice {params.aligner} --reference_dir {params.ref_dir} && "
         "date) &> >(tee {log})"
@@ -74,6 +78,8 @@ rule merge_cov:
         "Merging Eukaryotic taxonomy with coverage for {wildcards.sid}"
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
+    resources:
+        time="6:00:00"
     run:
         tax=pd.read_csv(params.tax, header=0, sep="\t", index_col=0)
         cov=pd.read_csv(input.cov, header=None, sep=" ")
@@ -115,6 +121,8 @@ rule euk_abundances:
         os.path.join(RESULTS_DIR, "logs/euk_abundances.log")
     message:
         "Merging all eukaryote abundances for all samples"
+    resources:
+        time="2:00:00"
     run:
         # dependencies
         from functools import reduce
@@ -167,6 +175,8 @@ rule merge_cov_all:
         os.path.join(RESULTS_DIR, "logs/cov_merge_all.{sid}.log")
     message:
         "Merging all EUKulele taxonomy with coverage for {wildcards.sid}"
+    resources:
+        time="2:00:00"
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     run:
@@ -196,6 +206,8 @@ rule euk_abundances_all:
         os.path.join(RESULTS_DIR, "logs/euk_all_abundances.log")
     message:
         "Merging all taxa abundances"
+    resources:
+        time="2:00:00"
     run:
         # dependencies
         from functools import reduce

@@ -31,6 +31,8 @@ rule collect_bins:
         bins=directory(os.path.join(RESULTS_DIR, "bins/all_finalbins"))
     message:
         "putting all the bins in one place"
+    resources:
+        time="2:00:00"
     shell:
         "(date && mkdir {output.bins} && "
         "cp -v {input.all}/*.fa {output.bins}/. && "
@@ -54,6 +56,8 @@ rule gtdbtk:
         config["gtdbtk"]["threads"]
     message:
         "Running GTDB on MAGs"
+    resources:
+        time="2-00:00:00"
     shell:
         "(date && "
         "export GTDBTK_DATA_PATH={params} && gtdbtk classify_wf --cpus {threads} -x fa --genome_dir {input} --out_dir {output} --skip_ani_screen && "
@@ -70,6 +74,8 @@ rule checkm_db:
 #        os.path.join(ENV_DIR, "checkm.yaml")
     message:
         "Downloading the checkm2 database"
+    resources:
+        time="6:00:00"
     shell:
         "(date && checkm2 database --download --path $(dirname $(dirname {output})) && date) &> >(tee {log})"
    
@@ -93,6 +99,8 @@ rule checkm_final:
         checkm2=os.path.join(SUBMODULES, "checkm2/bin/checkm2")
     message:
         "Running Final Checkm on dereplicated output"
+    resources:
+        time="1-00:00:00"
     shell:
         "(date && mkdir -p $(dirname $(dirname {output.tsv}))/checkm2_tmp && chmod -R 777 $(dirname $(dirname {output.tsv}))/checkm2_tmp && "
         "export CHECKM2DB={params.db} && "

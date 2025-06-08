@@ -34,6 +34,8 @@ rule setup_singlem_db:
 #        os.path.join(ENV_DIR, "singlem.yaml")
     message:
         "Setup: download singleM database"
+    resources:
+        time="6:00:00"
     shell:
         "(date && mkdir -p {output.db} && "
         "singlem data --output-directory {output.db} && "
@@ -58,6 +60,8 @@ rule run_singlem:
         db=os.path.join(DB_DIR, "singlem")
     message:
         "Running singlem on: {wildcards.sid}"
+    resources:
+        time="12:00:00"
     shell:
         "(date && export SINGLEM_METAPACKAGE_PATH={params.db}/{config[singlem][db]} && "
         "singlem pipe -1 {input[0]} -2 {input[1]} -p {output.profile} --otu-table {output.table} --threads {threads} && "
@@ -77,6 +81,8 @@ rule summarise_singlem:
 #        os.path.join(ENV_DIR, "singlem.yaml")
     message:
         "Combined all singlem outputs"
+    resources:
+        time="6:00:00"
     shell:
         "(date && singlem summarise --input-otu-tables {input.table} --output-otu-table {output.df_otu} && "
         "singlem summarise --input-otu-tables {input.table} --input-taxonomic-profiles {input.profile} --output-species-by-site-relative-abundance {output.df_relab} && "

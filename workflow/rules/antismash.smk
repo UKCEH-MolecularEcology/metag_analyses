@@ -32,6 +32,8 @@ rule download_antismash_db:
         os.path.join(ENV_DIR, "antismash.yaml")
     message:
         "Downloading DBs for antiSMASH"
+    resources:
+        time="4:00:00"
     shell:
         "(date && download-antismash-databases && "
         "touch {output.done} && date) &> >(tee {log})"
@@ -54,6 +56,8 @@ rule bin_prodigal:
         err=os.path.join(RESULTS_DIR, "logs/prodigal/gbk_{genome}.err.log")
     message:
         "Let's first create a GBK for {wildcards.genome}"
+    resources:
+        time="6:00:00"
     shell:
         """
         (date &&
@@ -77,6 +81,8 @@ rule bins_antismash:
         os.path.join(RESULTS_DIR, "logs/antismash.{genome}.log")
     message:
         "Running antiSMASH for all MAGS"
+    resources:
+        time="8:00:00"
     shell:
         "(date && antismash --cpus {threads} --genefinding-tool none --minimal {input.gbk} --output-dir $(dirname {output}) && "
         "date) &> >(tee {log})"

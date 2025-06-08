@@ -30,6 +30,8 @@ rule concatenate_mags:
         os.path.join(RESULTS_DIR, "concat/cat_mags.fa")
     message:
         "Concatenating all dereplicated MAGS"
+    resources:
+        time="00:30:00"
     shell:
         "(date && cat {input}/*.fa > {output} && "
         "sed -i 's/>>s/>s/g' {output} && date)"
@@ -53,6 +55,8 @@ rule mags_mapping_all:
         err=os.path.join(RESULTS_DIR, "logs/mapping/cat_mags_{sid}.err.log")
     message:
         "Running coverm to produce sorted bams for: {wildcards.sid}"
+    resources:
+        time="8:00:00"
     shell:
         "(date && "
         "TMPDIR={params.tmp} coverm make -r {input.cont} -t {threads} -o $(dirname {output}) --discard-unmapped -c {input.read1} {input.read2} && "
@@ -75,6 +79,8 @@ rule cat_mag_coverage:
         err=os.path.join(RESULTS_DIR, "logs/coverage/cat_mag_coverage_{sid}.err.log")
     message:
         "Estimating coverage for concatenated MAGs: {wildcards.sid}"
+    resources:
+        time="8:00:00"
     shell:
         "(date && coverm contig -b {input} -m trimmed_mean -t {threads} -o {output.final} && date) 2> {log.err} > {log.out}"
 
@@ -89,6 +95,8 @@ rule concat_cat_mag_coverage:
         err=os.path.join(RESULTS_DIR, "logs/concat_cat_mag_coverage.err.log")
     message:
         "Concatenating the coverage files"
+    resources:
+        time="4:00:00"
     shell:
         "(date && perl {input.script} {input.files} {output.cov} && date) 2> {log.err} > {log.out}"
 
@@ -104,6 +112,8 @@ rule get_contigs:
         os.path.join(ENV_DIR, "perl.yaml")
     message:
         "Getting list of all contigs from all final bins"
+    resources:
+        time="4:00:00"
     shell:
         "(date && perl {input.src} {input.bins} > {output.contigs} && date) &> {log}"
 
@@ -118,6 +128,8 @@ rule merge_contigs_coverage:
         os.path.join(RESULTS_DIR, "logs/coverage/merge_contigs_coverage.log")
     message:
         "Merging the contigs and coverage files for finalbins"
+    resources:
+        time="2:00:00"
     run:
         import pandas as pd
         

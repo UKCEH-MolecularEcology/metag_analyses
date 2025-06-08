@@ -42,6 +42,8 @@ rule contig_kraken2:
         sid="|".join(SAMPLES.index)
     message:
         "Running kraken2 on {wildcards.sid}"
+    resources:
+        time="8:00:00"
     shell:
         "(date && kraken2 --threads {threads} --db {params.db} --confidence {params.confidence} --output {output.summary} --report {output.report} {input} && date) &> >(tee {log})"
 
@@ -61,6 +63,8 @@ use rule contig_kraken2 as contig_struo2_kraken2 with:
         sid="|".join(SAMPLES.index)
     message:
         "Running {wildcards.sid} with the Struo2_Kraken2 db"
+    resources:
+        time="8:00:00"
 
 # Running KRAKEN2+BRACKEN as suggested by KRAKEN2 website
 rule contig_bracken:
@@ -86,6 +90,8 @@ rule contig_bracken:
         sid="|".join(SAMPLES.index)
     message:
         "Running kraken & bracken for {wildcards.sid}"
+    resources:
+        time="8:00:00"
     shell:
         "(date && {params.bracken} -d {params.db} -i {input.report} -o {output.bracken} -w {output.report} -r {params.read} -l {params.level} && date)  &> >(tee {log})"
 
@@ -100,6 +106,8 @@ rule contig_remove_uncultured:
         sid="|".join(SAMPLES.index)
     message:
         "Removing 'uncultured' taxa from bracken output from {wildcards.sid} due to combining issues"
+    resources:
+        time="2:00:00"
     shell:
         "(date && grep -v 'uncultured' {input.bracken} | grep -v 'endosymbionts' | grep -v 'Incertae Sedis' > {output.edited} && date) &> >(tee {log})"
 
@@ -116,6 +124,8 @@ rule contig_combine_bracken:
         os.path.join(RESULTS_DIR, "logs/contig/bracken_combine.log")
     message:
         "Combining all the output from BRACKEN"
+    resources:
+        time="6:00:00"
     shell:
         "(date && python {params.combine} --files {input.bracken} -o {output.out} && date)  &> >(tee {log})"
 
@@ -135,6 +145,8 @@ rule contig_mpa_report:
         sid="|".join(SAMPLES.index)
     message:
         "Creating mpa-style report for {wildcards.sid}"
+    resources:
+        time="2:00:00"
     shell:
         "(date && kreport2mpa.py -r {input.report} -o {output.mpa} && date)  &> >(tee {log})"
 
@@ -151,6 +163,8 @@ rule contig_combine_mpa:
         os.path.join(RESULTS_DIR, "logs/contig/mpa_combine.log")
     message:
         "Creating a combined mpa-style report"
+    resources:
+        time="4:00:00"
     shell:
         "(date && {params.combine} -i {input.mpa} -d $(dirname {output.combined}) && date)  &> >(tee {log})"
 

@@ -43,6 +43,8 @@ rule kaiju_classify:
         sid="|".join(SAMPLES.index)
     message:
         "Running KAIJU against the nr_protein database"
+    resources:
+        time="8:00:00"
     shell:
         "(date && "
         "kaiju -v -z {threads} -t {params.nodes} -f {params.fmi} -i {input.FASTA} -o {output.out} && "
@@ -63,6 +65,8 @@ rule kaiju_table:
         names=config["kaiju"]["names"]
     message:
         "Converting kaiju output to table"
+    resources:
+        time="4:00:00"
     shell:
         "(date && "
         "kaiju2table -t {params.nodes} -n {params.names} -r {config[kaiju][level]} -o {output} {input} -l superkingdom,phylum,class,order,family,genus,species && "

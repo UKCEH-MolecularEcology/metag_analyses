@@ -38,6 +38,8 @@ rule prodigal:
         sid="|".join(SAMPLES.index)
     message:
         "Running PRODIGAL on {wildcards.sid}"
+    resources:
+        time="4:00:00"
     shell:
         "(date && prodigal -a {output.FAA} -p meta -i {input.FASTA} -f gff -o {output.GFF} && date) &> >(tee {log})"
 

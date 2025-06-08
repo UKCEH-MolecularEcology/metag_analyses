@@ -32,6 +32,8 @@ rule download_rgi_db:
         db_url=config["rgi"]["db_url"]
     message:
         "Setup: download RGI data"
+    resources:
+        time="1:00:00"
     shell:
         "(date && "
         "wget -O {output.archive} {params.db_url} --no-check-certificate && "
@@ -51,6 +53,8 @@ rule setup_rgi_db:
         os.path.join(ENV_DIR, "rgi.yaml")
     message:
         "Setup: load RGI DB"
+    resources:
+        time="00:30:00"
     shell:
         "(date && "
         "rgi clean --local && "
@@ -76,6 +80,8 @@ rule annotation_rgi:
         os.path.join(ENV_DIR, "rgi.yaml")
     message:
         "Annotation: RGI: mmseqs_rep_seq_DNA"
+    resources:
+        time="6:00:00"
     shell:
         "(date && "
         "rgi database --version --local && "

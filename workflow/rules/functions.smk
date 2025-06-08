@@ -34,6 +34,8 @@ rule install_magiclamp:
         os.path.join(ENV_DIR, "magiclamp.yaml")
     message:
         "Setup: install Magiclamp"
+    resources:
+        time="6:00:00"
     shell:
         "script=$(realpath {params.script}) && cd {params.path} && ${{script}} && touch {output}"
 
@@ -53,6 +55,8 @@ rule magiclamp:
         os.path.join(RESULTS_DIR, "logs/magiclamp/{sid}.log")
     message:
         "Running MagicLamps from Magiclamp on {wildcards.sid}"
+    resources:
+        time="12:00:00"
     shell:
         "(date && export PATH=$PATH:{params.path} && "
         "MagicLamp.py LithoGenie -bin_dir $(dirname {input.contigs}) -bin_ext fasta -out {output} -t {threads} --norm && date) &> >(tee {log})" 

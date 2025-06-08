@@ -33,6 +33,8 @@ rule concat:
         os.path.join(RESULTS_DIR, "logs/concat_reads.log")
     message:
         "Concatenating all reads for coassembly"
+    resources:
+        time="8:00:00"
     shell:
         "(date && cat {input.sr1} > {output.or1} && "
         "cat {input.sr2} > {output.or2} && date) &> >(tee {log})"
@@ -52,6 +54,8 @@ rule coassembly_dedup:
         os.path.join(ENV_DIR, "bbmap.yaml")
     message:
         "Removing duplicate reads for easier downstream assembly"
+    resources:
+        time="12:00:00"
     shell:
         "(date && clumpify.sh in={input.r1} in2={input.r2} out={output.odup1} out2={output.odup2} dupedist={config[clumpify][dupedist]} dedupe=t optical=t threads={threads} groups={config[clumpify][groups]} -Xmx{config[clumpify][memory]} && date) &> >(tee {log})"
 
@@ -69,6 +73,8 @@ rule coassembly_megahit:
         os.path.join(ENV_DIR, "megahit.yaml")
     message:
         "Coassemblye all the reads: MEGAHIT"
+    resources:
+        time="7-00:00:00"
     shell:
         "(date && megahit -1 {input.sr1} -2 {input.sr2} --kmin-1pass -m 0.9 --k-list 27,37,47,57,67,77,87 --min-contig-len 1000 -t {threads} -o $(dirname {output})/tmp && "
         "cd $(dirname {output}) && "

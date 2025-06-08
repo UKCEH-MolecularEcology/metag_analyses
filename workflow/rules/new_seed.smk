@@ -43,6 +43,8 @@ rule seed_diamond:
         tmpdir=temp(os.path.join(RESULTS_DIR, "seed/tmp"))
     message:
         "Running SEED-mapper on {wildcards.sid}"
+    resources:
+        time = "12:00:00"
     shell:
         "(date && mkdir -p $(dirname {output}) && mkdir -p {params.tmpdir} && "
         "diamond blastx --db {params.dmnd_db} -q {input.fasta} -a {output.daa} -t {params.tmpdir} -k 1 --threads {threads} && "
@@ -67,6 +69,8 @@ rule gene_counts:
         src=os.path.join(SRC_DIR, "DIAMOND_subsystems_analysis_counter.py")
     message:
         "Getting gene counts for SEED: {wildcards.sid}"
+    resources:
+        time = "4:00:00"
     shell:
         "(date && "
         "python2 {params.src} -I {input} -D {params.fa_db} -O {output.counts} -P {output.hits} && "
@@ -85,6 +89,8 @@ rule reduce_counts:
         src=os.path.join(SRC_DIR, "subsys_reducer.py")
     message:
         "Reduce identical subsystems annotations for: {wildcards.sid}"
+    resources:
+        time = "4:00:00"
     shell:
         "(date && "
         "python {params.src} -I {input} -O {output.reduced} && "
@@ -100,6 +106,8 @@ rule concatenate_abundance:
         os.path.join(RESULTS_DIR, "logs/seed/concatenating_allsamples.log")
     message:
         "Concatenating reduced SEED counts"
+    resources:
+        time = "1:00:00"
     run:
         # Get the input and output paths
         input_path = os.path.dirname(output[0])
@@ -151,6 +159,8 @@ rule matrify:
         os.path.join(RESULTS_DIR, "logs/seed/matrify.log")
     message:
         "Converting concatenated SEED abundances to a matrix"
+    resources:
+        time = "1:00:00"
     run:
         import pandas as pd
         
@@ -180,6 +190,8 @@ rule create_fasta:
         os.path.join(ENV_DIR, "seqkit.yaml")
     message:
         "Converting concatenated SEED abundances to a matrix for: {wildcards.sid}"
+    resources:
+        time = "1:00:00"
     shell:
         "(date && fq2fa {input.sr1} -o {output.sr_fasta} && date) &> >(tee {log})"
 
@@ -192,7 +204,9 @@ use rule seed_diamond as reads_seed_diamond with:
     log:
         os.path.join(RESULTS_DIR, "logs/seed/reads_seed_diamond.{sid}.log")
     message:
-        "Running diamond on reads for: {wildcards.sid}"          
+        "Running diamond on reads for: {wildcards.sid}"
+    resources:
+        time = "6:00:00"          
 
 use rule gene_counts as reads_gene_counts with:
     input:
@@ -225,6 +239,8 @@ rule reads_concatenate_abundance:
         os.path.join(RESULTS_DIR, "logs/seed/reads_concatenating_allsamples.log")
     message:
         "Concatenating read-based reduced SEED counts"
+    resources:
+        time = "1:00:00"
     run:
         # Get the input and output paths
         input_path = os.path.dirname(output[0])

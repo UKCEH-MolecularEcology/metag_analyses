@@ -49,6 +49,8 @@ rule trim_galore_pe:
         sid="|".join(SAMPLES.index)
     message:
         "Trimming paired end reads for {wildcards.sid}"
+    resources:
+        time = "6:00:00"
     shell:
         "(date && "
          "trim_galore -j {threads} {params.extra} --basename {wildcards.sid} -o $(dirname {output.fasta_fwd}) --paired {input} &&"
@@ -70,6 +72,8 @@ rule index:
         os.path.join(ENV_DIR, "bwa.yaml")
     message:
         "Indexing the filtering fasta file"
+    resources:
+        time = "4:00:00"
     shell:
         "(date && bwa index {input} -p {params.idx_prefix} && date) &> {log}"
 
@@ -91,6 +95,8 @@ rule map_to_mask:
         "Mapping trimmed {wildcards.sid} reads to filter"
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
+    resources:
+        time = "6:00:00"
     shell:
         "(date && "
         "bwa mem -t {threads} $(dirname {input.index})/$(basename -s '.sa' {input.index}) {input.r1} {input.r2} | samtools view -b -f 12 -@{threads} - | samtools sort -@{threads} - > {output.bam} && "
@@ -113,6 +119,8 @@ rule bam_to_fastq:
         sid="|".join(SAMPLES.index)
     message:
         "Getting fastq files from BAM for {wildcards.sid}"
+    resources:
+        time = "6:00:00"
     shell:
         "(date && bamToFastq -i {input} -fq {output.r1} -fq2 {output.r2} && date) &> {log}"
 
@@ -134,6 +142,8 @@ rule fastqc:
         os.path.join(ENV_DIR, "fastqc.yaml")
     message:
         "FastQC: {wildcards.sid}"
+    resources:
+        time = "2:00:00"
     shell:
         "fastqc -q -f fastq -t {threads} -o $(dirname {output.zip}) {input} &> {log}"
 
@@ -153,6 +163,8 @@ rule multiqc_fastqc:
         sid="|".join(samples)
     message:
         "MultiQC (FastQC)"
+    resources:
+        time = "1-00:00:00"
     shell:
         "multiqc --interactive -p -f -m fastqc -o $(dirname {output.html}) $(dirname {input[0]}) &> {log}"
 
@@ -174,6 +186,8 @@ rule analysis_quast:
         os.path.join(ENV_DIR, "quast.yaml")
     message:
         "Analysis: metaQUAST: {input}"
+    resources:
+        time = "1-00:00:00"
     shell:
         "(date && "
         "metaquast.py {params.params} --threads {threads} {input} -o {output} && "

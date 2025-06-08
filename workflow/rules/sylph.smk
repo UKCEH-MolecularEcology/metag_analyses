@@ -35,6 +35,8 @@ rule download_sylph_db:
         fundb_url=config["sylph"]["fundb_url"]
     message:
         "Setup: download SYLPH databases"
+    resources:
+        time="4:00:00"
     shell:
         "(date && "
         "wget -O {output.gtdb} {params.gtdb_url} --no-check-certificate && "
@@ -60,6 +62,8 @@ rule prok_sylph:
         "Running SYLPH on all samples for PROKARYOTES"
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
+    resources:
+        time="8:00:00"
     shell:
         "(date && "
         "sylph profile {input.gtdb} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "
@@ -82,6 +86,8 @@ rule viral_sylph:
         "Running SYLPH on all samples for VIRUSES"
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
+    resources:
+        time="6:00:00"
     shell:
         "(date && "
         "sylph profile {input.imgvr} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "
@@ -104,6 +110,8 @@ rule fungal_sylph:
         "Running SYLPH on all samples for FUNGI"
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
+    resources:
+        time="6:00:00"
     shell:
         "(date && "
         "sylph profile {input.fundb} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "

@@ -42,6 +42,8 @@ rule mag_prodigal:
         err=os.path.join(RESULTS_DIR, "logs/prodigal/{genome}.err.log")
     message:
         "Let's first annotate all the genomes"
+    resources:
+        time="2:00:00"
     shell:
         """
         (date && 
@@ -59,6 +61,8 @@ rule AAproportion:
         os.path.join(ENV_DIR, "metathermo.yaml")
     message:
         "Calulate proportion of IVYWREL"
+    resources:
+        time="2:00:00"
     shell:
         """
         perl {input.script} {input.prot} {output}
@@ -69,6 +73,8 @@ rule concatResults:
         expand(os.path.join(RESULTS_DIR, "Proportion/{genome}.txt"), genome = MAGS)
     output:
         os.path.join(RESULTS_DIR, "metathermo/table_OGT.txt")
+    resources:
+        time="0:30:00"
     shell:
         "cat {input} > {output}"
  
