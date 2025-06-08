@@ -15,12 +15,13 @@ local-cores: 1
 configfile:
   - "config/config.yaml" # USER_INPUT (in general, it should not be changed)
 
-# resources
+# resources - no more slurm.yaml needed
 default-resources:
   # tmp directory
   - tmpdir="/home/susbus/tmp" # USER_INPUT
   - partition="all" # USER_INPUT
   - mem_mb=1000
+  - qos="normal"
 #  - slurm_account=tgac
 #  - exclude="n83029" # USER_INPUT
 
@@ -40,11 +41,10 @@ latency-wait: 60
 restart-times: 0
 # execute snakemake rules with the given submit command
 cluster: "sbatch -p {cluster.partition} -q {cluster.qos} -N 1 -n 1 -c {threads} -t {cluster.time} -J {cluster.job-name}"
-# slurm config (ABSOLUTE PATH !!!)
-cluster-config: "/home/susbus/metag_analyses/profiles/slurm/slurm.yaml" # USER_INPUT
 # max. number of cluster/drmaa jobs per second
 max-jobs-per-second: 1
 # max. number of job status checks per second
 max-status-checks-per-second: 10
 # trigger for rerunning jobs
 rerun-trigger: "mtime"
+

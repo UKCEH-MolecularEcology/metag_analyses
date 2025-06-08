@@ -9,15 +9,20 @@ import glob
 import pandas as pd
 from snakemake.utils import validate
 
+def srcdir(path):
+    # Base path for your schemas and scripts
+    base_dir = "/gpfs01/home/susbus/metag_analyses"
+    return os.path.abspath(os.path.join(base_dir, path))
+
 ##################################################
 # CONFIG
 
 # Config validation
-validate(config, srcdir("../../schemas/config.schema.yaml"))
+validate(config, srcdir("schemas/config.schema.yaml"))
 # Sample table (tab-separated, w/ header, 1st column is sample ID)
 SAMPLES = pd.read_csv(config["samples"], header=0, sep="\t").set_index("Sample_ID", drop=False)
 # Sample table validation
-validate(SAMPLES, srcdir("../../schemas/samples.schema.yaml"))
+validate(SAMPLES, srcdir("schemas/samples.schema.yaml"))
 
 
 ###################################################
@@ -27,10 +32,10 @@ validate(SAMPLES, srcdir("../../schemas/samples.schema.yaml"))
 
 ##############################
 # Paths
-SRC_DIR = srcdir("../scripts")
-ENV_DIR = srcdir("../envs")
-NOTES_DIR = srcdir("../notes")
-SUBMODULES= srcdir("../../submodules")
+SRC_DIR = srcdir("scripts")
+ENV_DIR = srcdir("envs")
+NOTES_DIR = srcdir("notes")
+SUBMODULES= srcdir("submodules")
 
 ##############################
 # Dependencies 
