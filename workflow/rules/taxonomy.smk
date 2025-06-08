@@ -203,7 +203,7 @@ rule phyloseq_input_kraken2_sample:
         "kraken-biom {input} -o {output.biom} --fmt hdf5 && "
         "biom convert -i {output.biom} -o {output.tsv} --to-tsv --header-key taxonomy && "
         # add unclassified
-        "echo -e \"\\n0\\t$(grep -P 'U\\t0\\t\s*unclassified$' {input} | cut -f3)\\tk__; p__; c__; o__; f__; g__; s__\" >> {output.tsv}"
+        "echo -e \"\\n0\\t$(grep -P 'U\\t0\\t\\s*unclassified$' {input} | cut -f3)\\tk__; p__; c__; o__; f__; g__; s__\" >> {output.tsv}"
 
 # Convert Struo2 kraken output to phyloseq input
 rule phyloseq_input_struo2_kraken2:
@@ -223,7 +223,7 @@ rule phyloseq_input_struo2_kraken2:
         "kraken-biom {input} -o {output.biom} --fmt hdf5 && "
         "biom convert -i {output.biom} -o {output.tsv} --to-tsv --header-key taxonomy && "
         # add unclassified
-        "echo -e \"\\n0\\t$(grep -P 'U\\t0\\t\s*unclassified$' {input} | cut -f3)\\tk__; p__; c__; o__; f__; g__; s__\" >> {output.tsv}"        
+        "echo -e \"\\n0\\t$(grep -P 'U\\t0\\t\\s*unclassified$' {input} | cut -f3)\\tk__; p__; c__; o__; f__; g__; s__\" >> {output.tsv}"
 
 
 ############

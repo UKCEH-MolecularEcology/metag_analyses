@@ -9,7 +9,7 @@ Purpose: To run singlem on raw reads
 
 
 ############################################
-rule singlem:
+rule all_singlem:
     input:
         os.path.join(RESULTS_DIR, "singlem/combined_singlem_otu.csv"),
         os.path.join(RESULTS_DIR, "singlem/combined_singlem_relab.csv")

@@ -99,11 +99,21 @@ rule map_to_mask:
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     resources:
-        time = "6:00:00"
+        time = "6:00:00",
+        mem_mb=204800
     shell:
-        "(date && "
-        "bwa mem -t {threads} $(dirname {input.index})/$(basename -s '.sa' {input.index}) {input.r1} {input.r2} | samtools view -b -f 12 -@{threads} - | samtools sort -@{threads} - > {output.bam} && "
-        "date) &> {log}"
+        """
+        set -o pipefail
+        (date && \
+        bwa mem -t {threads} $(dirname {input.index})/$(basename -s '.sa' {input.index}) {input.r1} {input.r2} | \
+        samtools view -b -f 12 -@{threads} - | \
+        samtools sort -@{threads} -o {output.bam} && \
+        date) &> {log}
+        """
+
+#        "(date && "
+#        "bwa mem -t {threads} $(dirname {input.index})/$(basename -s '.sa' {input.index}) {input.r1} {input.r2} | samtools view -b -f 12 -@{threads} - | samtools sort -@{threads} -o {output.bam} && "
+#        "date) &> {log}"
 
 # Convert bam to paired-end fq
 rule bam_to_fastq:

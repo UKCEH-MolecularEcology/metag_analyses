@@ -20,9 +20,9 @@ default-resources:
   # tmp directory
   - tmpdir="/home/susbus/tmp" # USER_INPUT
   - partition="all" # USER_INPUT
-  - mem_mb=1000
+  - mem_mb=max(2*input.size_mb, 1000)
   - qos="normal"
-  - runtime=2880
+  - runtime=360
 #  - slurm_account=tgac
 #  - exclude="n83029" # USER_INPUT
 
