@@ -33,7 +33,7 @@ rule download_antismash_db:
     message:
         "Downloading DBs for antiSMASH"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && download-antismash-databases && "
         "touch {output.done} && date) &> >(tee {log})"
@@ -57,7 +57,7 @@ rule bin_prodigal:
     message:
         "Let's first create a GBK for {wildcards.genome}"
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         """
         (date &&
@@ -82,7 +82,7 @@ rule bins_antismash:
     message:
         "Running antiSMASH for all MAGS"
     resources:
-        time="8:00:00"
+        runtime="8:00:00"
     shell:
         "(date && antismash --cpus {threads} --genefinding-tool none --minimal {input.gbk} --output-dir $(dirname {output}) && "
         "date) &> >(tee {log})"

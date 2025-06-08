@@ -43,7 +43,7 @@ rule mag_prodigal:
     message:
         "Let's first annotate all the genomes"
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         """
         (date && 
@@ -62,7 +62,7 @@ rule AAproportion:
     message:
         "Calulate proportion of IVYWREL"
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         """
         perl {input.script} {input.prot} {output}
@@ -74,7 +74,7 @@ rule concatResults:
     output:
         os.path.join(RESULTS_DIR, "metathermo/table_OGT.txt")
     resources:
-        time="0:30:00"
+        runtime="0:30:00"
     shell:
         "cat {input} > {output}"
  

@@ -41,7 +41,7 @@ rule metabat2_mapping:
     message:
         "Running the first part of metabat2 to estimate the coverage"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && jgi_summarize_bam_contig_depths --outputDepth {output} {input} && "
         "date) 2> {log.err} > {log.out}"
@@ -62,7 +62,7 @@ rule metabat2:
     message:
         "Running metabat2 to obtain bins"
     resources:
-        time="1-00:00:00"
+        runtime="1-00:00:00"
     shell:
         "(date && metabat2 -i {input.contig} -a {input.cov} -o {output}/metabat -t {threads} && "
         "date) 2> {log.err} > {log.out}"
@@ -83,7 +83,7 @@ rule concoct_prepare:
     message:
         "Preparing files for Concoct"
     resources:
-        time="1-12:00:00"
+        runtime="1-12:00:00"
     shell:
         "(date && cut_up_fasta.py {input.contig} -c 10000 -o 0 --merge_last -b {output.bed} > {output.cont} && "
         "concoct_coverage_table.py {output.bed} {input.bam} > {output.cov} && [[ -s {output.cov} ]] && "
@@ -105,7 +105,7 @@ rule concoct:
     message:
         "Running concoct to obtain bins"
     resources:
-        time="7-00:00:00"
+        runtime="7-00:00:00"
     shell:
         "(date && concoct --composition_file {input.contig} --coverage_file {input.cov} -b $(dirname {output})/concoct -t {threads} && "
         "merge_cutup_clustering.py $(dirname {output})/concoct_clustering_gt1000.csv > {output} && "
@@ -125,7 +125,7 @@ rule concoct_bins:
     message:
         "Extracting concoct bins"
     resources:
-        time="12:00:00"
+        runtime="12:00:00"
     shell:
         "(date && mkdir {output[0]} && "
         "extract_fasta_bins.py {input.fa} {input.cluster} --output_path {output} && "
@@ -138,7 +138,7 @@ rule metabinner_install:
     conda:
         os.path.join(ENV_DIR, "metabinner.yaml")
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         "git clone https://github.com/ziyewang/MetaBinner.git &> /dev/null && "
         "mv MetaBinner $(dirname {output.dbs})"
@@ -159,7 +159,7 @@ rule metabinner_coverage:
     message:
         "Running the first part of metabinner to estimate the coverage"
     resources:
-        time="8:00:00"
+        runtime="8:00:00"
     shell:
         """
         (date && jgi_summarize_bam_contig_depths --noIntraDepthVariance --outputDepth {output.temp} {input} && 
@@ -184,7 +184,7 @@ rule metabinner_prepare:
     message:
         "Prepare fasta and kmer file for Metabinner"
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         "(date && python {input.bin}/scripts/Filter_tooshort.py {input.contig} {config[metabinner][length]} && "
         "cp {output.cont_t} {output.cont} && " 
@@ -209,7 +209,7 @@ rule metabinner:
     message:
         "Running Metabinner"
     resources:
-        time="4-00:00:00"
+        runtime="4-00:00:00"
     shell:
         "(date && run_metabinner.sh -a {input.cont} -d {input.cov} -k {input.kmer} -p {input.path} -o $(dirname {output}) -t {threads} -s huge && "
         "mv $(dirname {output})/metabinner_res/* $(dirname {output}) && "

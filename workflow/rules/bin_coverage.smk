@@ -31,7 +31,7 @@ rule concatenate_mags:
     message:
         "Concatenating all dereplicated MAGS"
     resources:
-        time="00:30:00"
+        runtime="00:30:00"
     shell:
         "(date && cat {input}/*.fa > {output} && "
         "sed -i 's/>>s/>s/g' {output} && date)"
@@ -56,7 +56,7 @@ rule mags_mapping_all:
     message:
         "Running coverm to produce sorted bams for: {wildcards.sid}"
     resources:
-        time="8:00:00"
+        runtime="8:00:00"
     shell:
         "(date && "
         "TMPDIR={params.tmp} coverm make -r {input.cont} -t {threads} -o $(dirname {output}) --discard-unmapped -c {input.read1} {input.read2} && "
@@ -80,7 +80,7 @@ rule cat_mag_coverage:
     message:
         "Estimating coverage for concatenated MAGs: {wildcards.sid}"
     resources:
-        time="8:00:00"
+        runtime="8:00:00"
     shell:
         "(date && coverm contig -b {input} -m trimmed_mean -t {threads} -o {output.final} && date) 2> {log.err} > {log.out}"
 
@@ -96,7 +96,7 @@ rule concat_cat_mag_coverage:
     message:
         "Concatenating the coverage files"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && perl {input.script} {input.files} {output.cov} && date) 2> {log.err} > {log.out}"
 
@@ -113,7 +113,7 @@ rule get_contigs:
     message:
         "Getting list of all contigs from all final bins"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && perl {input.src} {input.bins} > {output.contigs} && date) &> {log}"
 
@@ -129,7 +129,7 @@ rule merge_contigs_coverage:
     message:
         "Merging the contigs and coverage files for finalbins"
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     run:
         import pandas as pd
         

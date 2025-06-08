@@ -37,7 +37,8 @@ rule megahit:
     message:
         "Running MEGAHIT on {wildcards.sid}"
     resources:
-        time="2-00:00:00"
+        runtime="2-00:00:00",
+        mem_mb=100000
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     benchmark:

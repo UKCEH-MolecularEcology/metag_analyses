@@ -73,7 +73,7 @@ rule index:
     message:
         "Indexing the filtering fasta file"
     resources:
-        time="4:00:00",
+        runtime="4:00:00",
         mem_mb=48000
     threads:
         48

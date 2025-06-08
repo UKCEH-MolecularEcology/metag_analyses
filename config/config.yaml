@@ -81,7 +81,7 @@ singlem:
 # MEGAHIT
 # https://github.com/voutcn/megahit
 megahit:
-  threads: 72
+  threads: 24
   coassembly_threads: 72
 
 # DE-DUPLICATION

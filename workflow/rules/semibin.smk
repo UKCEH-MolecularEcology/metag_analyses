@@ -36,7 +36,7 @@ rule modify_semibin_fasta:
     message:
         "Adding filename to fasta headers"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && SemiBin2 concatenate_fasta --input-fasta {input} --output $(dirname {output}) && date) &> >(tee {log})"
 
@@ -54,7 +54,7 @@ rule semibin_filter_length:
     message:
         "Removing contigs less than 1.5K"
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         "(date && seqkit seq -j {threads} -o {output} -m 1499 {input} && date) &> >(tee {log})"
 
@@ -70,7 +70,7 @@ rule semibin_mapping_index:
     message:
         "Mapping: BWA index for semibin assembly mapping"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && bwa index {input} && date) &> >(tee {log})"    
 
@@ -94,7 +94,7 @@ rule semibin_mapping:
     message:
         "Running bwa to produce sorted bams: {wildcards.sid}"
     resources:
-        time="8:00:00"
+        runtime="8:00:00"
     shell:
         "(date && bwa mem -t {threads} {input.cont} {input.read1} {input.read2} | samtools sort -@{threads} -o {output} - && " 
         "samtools index {output} && date) 2> {log.err} > {log.out}"
@@ -117,7 +117,7 @@ rule semibin:
     message:
         "Running SemiBin2 on concatenated assembly"
     resources:
-        time="7-00:00:00"
+        runtime="7-00:00:00"
     shell:
         "(date && SemiBin2 multi_easy_bin -i {input.contig} -b {input.bam} -o {output.bins} -t {threads} && date) 2> {log.err} > {log.out}"
 
@@ -132,7 +132,7 @@ rule unzip_semibin:
     message:
         "Unzipping the fasta files"
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         "(date && cd {input} && "
         """find . -type f -name "*.fa.gz" -exec sh -c 'gunzip -c "$1" > "${1%.gz}"' _ {} \\; && """
@@ -153,7 +153,7 @@ rule semibin_checkm:
     message:
         "Running CheckM on semibin output"
     resources:
-        time="2-00:00:00"
+        runtime="2-00:00:00"
     shell:
         """
         (date && checkm lineage_wf -t {threads} -f {output} --tab_table -x fa {input}/bins $(dirname {output})/semibin_dastool_checkm && date) 2> {log.err} > {log.out}
@@ -166,7 +166,7 @@ rule semibin_drep_prepare:
         temp=temp(os.path.join(RESULTS_DIR, "bins/semibin_checkm_temp.tsv")),
         final=os.path.join(RESULTS_DIR, "bins/semibin_checkmbeforedrep.tsv")
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         """
         awk '{{print $1".fa,"$13","$14}}' {input.check} | tail -n+2 > {output.temp} && 
@@ -193,7 +193,7 @@ rule semibin_drep:
     message:
         "Running dRep on all semibin bins"
     resources:
-        time="1-00:00:00"
+        runtime="1-00:00:00"
     shell:
         "(date && "
         "dRep dereplicate $(dirname {output.temp}) -p {threads} -comp {params.comp} -con {params.cont} --genomeInfo {input.check} -g {input.bins}/bins/*fa && "

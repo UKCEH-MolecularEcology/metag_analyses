@@ -33,7 +33,7 @@ rule download_rgi_db:
     message:
         "Setup: download RGI data"
     resources:
-        time="1:00:00"
+        runtime="1:00:00"
     shell:
         "(date && "
         "wget -O {output.archive} {params.db_url} --no-check-certificate && "
@@ -54,7 +54,7 @@ rule setup_rgi_db:
     message:
         "Setup: load RGI DB"
     resources:
-        time="00:30:00"
+        runtime="00:30:00"
     shell:
         "(date && "
         "rgi clean --local && "
@@ -81,7 +81,7 @@ rule annotation_rgi:
     message:
         "Annotation: RGI: mmseqs_rep_seq_DNA"
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         "(date && "
         "rgi database --version --local && "

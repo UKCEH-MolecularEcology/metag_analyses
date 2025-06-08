@@ -33,7 +33,7 @@ rule modify_fasta:
     message:
         "Adding filename to fasta headers: {wildcards.sid}"
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         """(date && filename={wildcards.sid} && awk -v filename="$name" '/^>/ {{ sub(">", ">" filename ":"); }} 1' {input} > {output} && date) &> >(tee {log})"""
 
@@ -92,7 +92,7 @@ rule ass_mmseqs2:
     message:
         "Clustering the {wildcards.sid} assembly with mmseqs2"
     resources:
-        time="12:00:00"
+        runtime="12:00:00"
     shell:
         "(date && "
         "mmseqs easy-linclust --threads {threads} --force-reuse 0 --cov-mode {params.cov_mode} --min-seq-id {params.min_id} -c {params.cov} {input} $(echo {output} | sed 's,_rep_seq.fasta,,g') {params.tmp} && "
@@ -109,7 +109,7 @@ rule cat_ass_mmseqs2:
     message:
         "Concatenating all assemblies"
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         "(date && cat {input} > {output} && date) &> >(tee {log})"
 
@@ -129,7 +129,7 @@ rule cat_filter_length:
     message:
         "Removing contigs less than 1.5K"
     resources:
-        time="8:00:00"
+        runtime="8:00:00"
     shell:
         "(date && {params.filter} {input} {output} && date) &> >(tee {log})"
 #        """(date && bioawk -c fastx '{{ if (length($seq) >= 1500) {{ print ">"$name; print $seq }} }}' && date ) &> >(tee {log})"""
@@ -147,7 +147,7 @@ rule cat_bin_mapping_index:
     message:
         "Mapping: BWA index for assembly mapping"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && bwa index {input} && date) &> >(tee {log})"    
 
@@ -171,7 +171,7 @@ rule filter_mapping:
     message:
         "Running bwa to produce sorted bams: {wildcards.sid}"
     resources:
-        time="1-12:00:00"
+        runtime="1-12:00:00"
     shell:
         "(date && bwa mem -t {threads} {input.cont} {input.read1} {input.read2} | samtools sort -@{threads} -o {output} - && " 
         "samtools index {output} && date) 2> {log.err} > {log.out}"

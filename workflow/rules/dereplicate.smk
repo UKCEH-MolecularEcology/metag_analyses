@@ -32,7 +32,7 @@ rule ass_cat_drep:
     message:
         "Concatenating all assemblies"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && cat {input} > {output} && date) &> >(tee {log})"
 
@@ -61,7 +61,7 @@ rule prepare_dasTool:
     message:
         "Preparing files for DasTool"
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         """
         (date && mkdir -p $(dirname {output.metabatout}) && {params.src} -e fa -i {input.metabat} > {output.metabatout} && 
@@ -92,7 +92,7 @@ rule dasTool:
     message:
         "Running DasTool"
     resources:
-        time="1-00:00:00"
+        runtime="1-00:00:00"
     shell:
         "(date && "
         "{params.src} -i {input.concoct},{input.metabat} -l concoct,metabat -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads} && "
@@ -115,7 +115,7 @@ rule checkm:
     message:
         "Running CheckM on each DasTool output"
     resources:
-        time="2-00:00:00"
+        runtime="2-00:00:00"
     shell:
         """
         (date && checkm lineage_wf -t {threads} -f {output} --tab_table -x fa $(dirname {input})/*bins $(dirname {output})/dastool_checkm && date) 2> {log.err} > {log.out}
@@ -128,7 +128,7 @@ rule drep_prepare:
         final=os.path.join(RESULTS_DIR, "bins/checkmbeforedrep.tsv"),
         temp=temp(os.path.join(RESULTS_DIR, "bins/checkm_temp.tsv"))
     resources:
-        time="1:00:00"
+        runtime="1:00:00"
     shell:
         """
         awk '{{print $1".fa,"$13","$14}}' {input.check} | perl -pe "s/Bin.*\n//g" > {output.temp} && 
@@ -151,7 +151,7 @@ rule get_all_bins:
     output:
         directory(os.path.join(RESULTS_DIR,"bins/binsbeforedrep"))
     resources:
-        time="1:00:00"
+        runtime="1:00:00"
     run:
         os.mkdir(output[0])
         bin_folder = os.path.join(os.path.dirname(input.bins), 'das_DASTool_bins')
@@ -178,7 +178,7 @@ rule drep:
     message:
         "Running dRep on all the bins"
     resources:
-        time="12:00:00"
+        runtime="12:00:00"
     shell:
         "(date && "
         "dRep dereplicate $(dirname {output.temp}) -p {threads} -comp {params.comp} -con {params.cont} --genomeInfo {input.check} -g {input.bins}/*fa && "

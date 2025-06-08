@@ -36,7 +36,7 @@ rule download_sylph_db:
     message:
         "Setup: download SYLPH databases"
     resources:
-        time="4:00:00"
+        runtime="4:00:00"
     shell:
         "(date && "
         "wget -O {output.gtdb} {params.gtdb_url} --no-check-certificate && "
@@ -63,7 +63,7 @@ rule prok_sylph:
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     resources:
-        time="8:00:00"
+        runtime="8:00:00"
     shell:
         "(date && "
         "sylph profile {input.gtdb} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "
@@ -87,7 +87,7 @@ rule viral_sylph:
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         "(date && "
         "sylph profile {input.imgvr} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "
@@ -111,7 +111,7 @@ rule fungal_sylph:
     wildcard_constraints:
         sid="|".join(SAMPLES.index)
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         "(date && "
         "sylph profile {input.fundb} -1 {input.sr1} -2 {input.sr2} -t {threads} > {output} && "

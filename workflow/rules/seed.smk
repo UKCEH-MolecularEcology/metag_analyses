@@ -67,7 +67,7 @@ rule gene_counts:
     message:
         "Getting gene counts for SEED: {wildcards.sid}"
     resources:
-        time="1:00:00"
+        runtime="1:00:00"
     shell:
         "(date && "
         "python2 {params.src} -I {input} -D {params.fa_db} -O {output.counts} -P {output.hits} && "
@@ -87,7 +87,7 @@ rule reduce_counts:
     message:
         "Reduce identical subsystems annotations for: {wildcards.sid}"
     resources:
-        time="1:00:00"
+        runtime="1:00:00"
     shell:
         "(date && "
         "python {params.src} -I {input} -O {output.reduced} && "
@@ -104,7 +104,7 @@ rule concatenate_abundance:
     message:
         "Concatenating reduced SEED counts"
     resources:
-        time="1:00:00"
+        runtime="1:00:00"
     run:
         # Get the input and output paths
         input_path = os.path.dirname(output[0])
@@ -157,7 +157,7 @@ rule matrify:
     message:
         "Converting concatenated SEED abundances to a matrix"
     resources:
-        time="1:00:00"
+        runtime="1:00:00"
     run:
         import pandas as pd
         

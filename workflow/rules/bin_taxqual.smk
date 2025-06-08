@@ -32,7 +32,7 @@ rule collect_bins:
     message:
         "putting all the bins in one place"
     resources:
-        time="2:00:00"
+        runtime="2:00:00"
     shell:
         "(date && mkdir {output.bins} && "
         "cp -v {input.all}/*.fa {output.bins}/. && "
@@ -57,7 +57,7 @@ rule gtdbtk:
     message:
         "Running GTDB on MAGs"
     resources:
-        time="2-00:00:00"
+        runtime="2-00:00:00"
     shell:
         "(date && "
         "export GTDBTK_DATA_PATH={params} && gtdbtk classify_wf --cpus {threads} -x fa --genome_dir {input} --out_dir {output} --skip_ani_screen && "
@@ -75,7 +75,7 @@ rule checkm_db:
     message:
         "Downloading the checkm2 database"
     resources:
-        time="6:00:00"
+        runtime="6:00:00"
     shell:
         "(date && checkm2 database --download --path $(dirname $(dirname {output})) && date) &> >(tee {log})"
    
@@ -100,7 +100,7 @@ rule checkm_final:
     message:
         "Running Final Checkm on dereplicated output"
     resources:
-        time="1-00:00:00"
+        runtime="1-00:00:00"
     shell:
         "(date && mkdir -p $(dirname $(dirname {output.tsv}))/checkm2_tmp && chmod -R 777 $(dirname $(dirname {output.tsv}))/checkm2_tmp && "
         "export CHECKM2DB={params.db} && "
