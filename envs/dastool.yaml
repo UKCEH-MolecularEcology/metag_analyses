@@ -4,7 +4,6 @@ channels:
   - conda-forge
   - biocore
   - bioconda
-  - defaults
 dependencies:
   - _libgcc_mutex=0.1
   - _r-mutex=1.0.0
