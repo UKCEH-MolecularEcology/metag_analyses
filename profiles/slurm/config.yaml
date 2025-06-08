@@ -22,6 +22,7 @@ default-resources:
   - partition="all" # USER_INPUT
   - mem_mb=1000
   - qos="normal"
+  - runtime=2880
 #  - slurm_account=tgac
 #  - exclude="n83029" # USER_INPUT
 

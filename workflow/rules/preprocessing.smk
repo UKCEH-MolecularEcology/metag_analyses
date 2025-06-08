@@ -66,6 +66,8 @@ rule index:
         os.path.join(RESULTS_DIR, "logs/filter/filter.index.log")
     params:
         idx_prefix=lambda wildcards, output: os.path.splitext(output[0])[0]        
+    conda:
+        os.path.join(ENV_DIR, "bwa.yaml")
     message:
         "Indexing the filtering fasta file"
     shell:
