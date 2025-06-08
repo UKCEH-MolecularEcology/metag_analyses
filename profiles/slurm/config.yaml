@@ -28,8 +28,6 @@ default-resources:
 keep-going: True
 # re-run all jobs the output of which is recognized as incomplete
 rerun-incomplete: True
-# print the reason for each executed rule
-reason: True
 # print out the shell commands that will be executed
 printshellcmds: True
 # conda
