@@ -17,7 +17,7 @@ rule assembly:
 
 
 ############################################
-# localrules: phyloseq_input_kraken2
+localrules: assembly
 
 
 ############################################

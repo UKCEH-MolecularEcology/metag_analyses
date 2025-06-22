@@ -4,7 +4,7 @@
 # Steps to be done
 # steps: "taxonomy"
 # steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning", "antismash"] #TODO: "function", "eukaryotes", "coassembly"
-steps: ["preprocessing", "assembly"] # "taxonomy","kaiju", "contig_taxonomy", "annotation", "seed"] #, "functions", "sylph", "antismash"] # TODO - "traits" # , "coverage"]
+steps: ["preprocessing", "assembly", "taxonomy"] #,"kaiju", "contig_taxonomy", "annotation", "seed"] #, "functions", "sylph", "antismash"] # TODO - "traits" # , "coverage"]
 
 ############################################################
 # INPUT
@@ -48,7 +48,7 @@ kraken2:
   db: "/home/susbus/databases/kraken2/pluspfp/"
   confidence: 0.2
   contig_confidence: 0.2
-  threads: 12
+  threads: 64
   read: 150
   level: "S" # https://github.com/jenniferlu717/Bracken/issues/117
   contig_level: "S" # set to phylum since many samples were unclassified at the Species, Genus, Family and Order levels
@@ -64,7 +64,7 @@ kaiju:
 # Struo2 database from the Ruth Ley lab
 struo2_kraken2:
   db: "/home/susbus/databases/kraken2/struo2/struo2_db/"
-  threads: 12
+  threads: 64
 
 # Bracken
 # Bracken installed based on information here: https://github.com/jenniferlu717/Bracken
@@ -192,7 +192,7 @@ drep:
 
 gtdbtk:
   threads: 64
-  path: "/home/susbus/databases/gtdbtk/release214"
+  path: "/home/susbus/databases/gtdbtk/release226/release226"
 
 antismash:
   threads: 16

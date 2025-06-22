@@ -57,14 +57,15 @@ rule run_singlem:
     threads:
         config["singlem"]["threads"]
     params:
-        db=os.path.join(DB_DIR, "singlem")
+        db=os.path.join(DB_DIR, "singlem"),
+        path=config["singlem"]["db"]
     message:
         "Running singlem on: {wildcards.sid}"
     resources:
         runtime=720
     shell:
-        "(date && export SINGLEM_METAPACKAGE_PATH={params.db}/{config[singlem][db]} && "
-        "singlem pipe -1 {input[0]} -2 {input[1]} -p {output.profile} --otu-table {output.table} --threads {threads} && "
+        "(date && export SINGLEM_METAPACKAGE_PATH={params.path} && "
+        "singlem pipe -1 {input[0]} -2 {input[1]} -p {output.profile} --otu-table {output.table} --metapackage {params.path} --threads {threads} && "
         "date) &> >(tee {log})"
 
 rule summarise_singlem:

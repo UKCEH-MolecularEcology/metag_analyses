@@ -25,7 +25,7 @@ rule preprocessing:
 
 
 ############################################
-localrules:
+localrules: preprocessing
 
 
 ############################################
