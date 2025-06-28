@@ -9,7 +9,7 @@ steps: ["fastq", "preprocessing", "assembly", "taxonomy"] #,"kaiju", "contig_tax
 ############################################################
 # INPUT
 # Directory where the workflow exists
-work_dir: "/home/susbus/metag_analyses"
+work_dir: "/home/users/susbus/tools/metag_analyses"
 
 # Directory where the data files are
 data_dir: "/gws/nopw/j04/pacific/rehab/concatenated_fastq" # USER_INPUT
@@ -18,10 +18,10 @@ data_dir: "/gws/nopw/j04/pacific/rehab/concatenated_fastq" # USER_INPUT
 results_dir: "/gws/nopw/j04/pacific/rehab/results/" # USER_INPUT
 
 # Directory where the conda environments are
-env_dir: "/home/susbus/metag_analyses/envs"
+env_dir: "/home/users/susbus/tools/metag_analyses/envs"
 
 # Directory with scripts
-src_dir: "/home/susbus/metag_analyses/scripts"
+src_dir: "/home/users/susbus/tools/metag_analyses/scripts"
 
 # Samples (if a relative path, relative to this repo)
 samples: "config/rehab_samples.tsv" # USER_INPUT
@@ -43,7 +43,7 @@ quast:
 
 # FILTERING 
 filter:
-  fasta: "/home/susbus/databases/hg38/GRCh38_latest_genomic.fna" # Downloaded on 2023-11-16 from https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz
+  fasta: "/home/users/susbus/databases/hg38/GRCh38_latest_genomic.fna" # Downloaded on 2023-11-16 from https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz
 
 # QUALITY
 fastqc:
@@ -51,7 +51,7 @@ fastqc:
 
 # CLASSIFICATION
 kraken2:
-  db: "/home/susbus/databases/kraken2/pluspfp/"
+  db: "/home/users/susbus/databases/kraken2/pluspfp/"
   confidence: 0.2
   contig_confidence: 0.2
   threads: 64
@@ -63,26 +63,26 @@ kraken2:
 kaiju:
   threads: 12
   level: "species"
-  fmi: "/home/susbus/databases/kaiju/kaiju_db_nr_euk.fmi"
-  nodes: "/home/susbus/databases/kaiju/nodes.dmp"
-  names: "/home/susbus/databases/kaiju/names.dmp"
+  fmi: "/home/users/susbus/databases/kaiju/kaiju_db_nr_euk.fmi"
+  nodes: "/home/users/susbus/databases/kaiju/nodes.dmp"
+  names: "/home/users/susbus/databases/kaiju/names.dmp"
 
 # Struo2 database from the Ruth Ley lab
 struo2_kraken2:
-  db: "/home/susbus/databases/kraken2/struo2/struo2_db/"
+  db: "/home/users/susbus/databases/kraken2/struo2/struo2_db/"
   threads: 64
 
 # Bracken
 # Bracken installed based on information here: https://github.com/jenniferlu717/Bracken
 bracken:
-  bin: "/home/susbus/tools/Bracken/bracken"
-  combine: "/home/susbus/tools/Bracken/analysis_scripts/combine_bracken_outputs.py"
+  bin: "/home/users/susbus/tools/Bracken/bracken"
+  combine: "/home/users/susbus/tools/Bracken/analysis_scripts/combine_bracken_outputs.py"
 
 # SINGLEM
 # https://wwood.github.io/singlem/Installation
 singlem:
   threads: 36
-  db: "/home/susbus/databases/singlem/S5.4.0.GTDB_r226.metapackage_20250331.smpkg.zb" # S3.2.1.GTDB_r214.metapackage_20231006.smpkg.zb
+  db: "/home/users/susbus/databases/singlem/S5.4.0.GTDB_r226.metapackage_20250331.smpkg.zb" # S3.2.1.GTDB_r214.metapackage_20231006.smpkg.zb
 
 # MEGAHIT
 # https://github.com/voutcn/megahit
@@ -107,7 +107,7 @@ eukulele:
   db: "phylodb"
   aligner: "diamond"  # options: "blast" or "diamond"
   scratch: "/gpfs01/scratch/susbus/results/rehab/eukulele_scratch"
-  ref_dir: "/home/susbus/databases"
+  ref_dir: "/home/users/susbus/databases"
 
 # MAPPING
 bwa:
@@ -128,7 +128,7 @@ magiclamp:
 # EGGNOG
 # https://github.com/eggnogdb/eggnog-mapper
 eggnog:
-  db: "/hdd0/susbus/databases/eggnog" ###USER INPUT REQUIRED###
+  db: "/home/users/susbus/databases/eggnog" ###USER INPUT REQUIRED###
   threads: 16
   final_threads: 24
   itype: "proteins"  # chose 'metagenome' if prediction is used
@@ -140,9 +140,9 @@ eggnog:
 # SEED
 # https://github.com/transcript/samsa2
 seed:
-  db: "/home/susbus/databases/seed"
-  dmnd_db: "/home/susbus/databases/seed/subsys_db.dmnd"
-  fa_db: "/home/susbus/databases/seed/subsys_db.fa"
+  db: "/home/users/susbus/databases/seed"
+  dmnd_db: "/home/users/susbus/databases/seed/subsys_db.dmnd"
+  fa_db: "/home/users/susbus/databases/seed/subsys_db.fa"
   threads: 24
 
 # CLUSTERING
@@ -183,7 +183,7 @@ semibin:
   env: "soil" # [wastewater, human_gut, dog_gut, ocean, human_oral, mouse_gut, built_enviroment, global] - see additional options here: https://semibin.readthedocs.io/en/latest/usage/
     
 dasTool:
-  bin: "/home/susbus/tools/DAS_Tool-1.1.0/DAS_Tool" # obtained from https://github.com/cmks/DAS_Tool/archive/1.1.0.zip
+  bin: "/home/users/susbus/tools/DAS_Tool-1.1.0/DAS_Tool" # obtained from https://github.com/cmks/DAS_Tool/archive/1.1.0.zip
   threads: 64
 
 checkm:
@@ -198,7 +198,7 @@ drep:
 
 gtdbtk:
   threads: 64
-  path: "/home/susbus/databases/gtdbtk/release226/release226"
+  path: "/home/users/susbus/databases/gtdbtk/release226/release226"
 
 antismash:
   threads: 16
