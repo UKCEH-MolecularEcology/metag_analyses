@@ -12,10 +12,10 @@ steps: ["preprocessing", "assembly", "taxonomy"] #,"kaiju", "contig_taxonomy", "
 work_dir: "/home/susbus/metag_analyses"
 
 # Directory where the data files are
-data_dir: "/home/susbus/data/rehab/concatenated_fastq" # USER_INPUT
+data_dir: "/gws/nopw/j04/pacific/rehab/concatenated_fastq" # USER_INPUT
 
 # Directory for the results
-results_dir: "/gpfs01/scratch/susbus/results/" # USER_INPUT
+results_dir: "/gws/nopw/j04/pacific/rehab/results/" # USER_INPUT
 
 # Directory where the conda environments are
 env_dir: "/home/susbus/metag_analyses/envs"
