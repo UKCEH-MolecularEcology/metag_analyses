@@ -11,7 +11,7 @@ from snakemake.utils import validate
 
 def srcdir(path):
     # Base path for your schemas and scripts
-    base_dir = "/gpfs01/home/susbus/metag_analyses"
+    base_dir = "/home/users/susbus/tools/metag_analyses"
     return os.path.abspath(os.path.join(base_dir, path))
 
 ##################################################
