@@ -36,7 +36,7 @@ rule download_fastq:
     conda:
         os.path.join(ENV_DIR, "fastq-dl.yaml")
     message:
-        "Downloading FASTQ files for config["fastq-dl"]["accession"] using fastq-dl"
+        "Downloading FASTQ files using fastq-dl"
     resources:
         runtime=1440,
         mem_mb=32000
