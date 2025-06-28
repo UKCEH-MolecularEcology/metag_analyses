@@ -1,14 +1,15 @@
 __default__:
   time: "0-00:30:00"
-  partition: "all"
-  qos: "normal"
+  partition: "standard"
+  qos: "high"
+  account: "pacific"
   job-name: "metag.{rule}"
 
 input_short:
-  partition: "all"
+  partition: "standard"
   time: "0-00:40:00"
 
 short_preproc:
-  partition: "all"
+  partition: "standard"
   time: "0-12:00:00"
 

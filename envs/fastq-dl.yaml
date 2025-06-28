@@ -1,0 +1,4 @@
+channels:
+  - bioconda
+dependencies:
+  - fastq-dl=3.0.1

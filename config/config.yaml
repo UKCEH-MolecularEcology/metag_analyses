@@ -4,7 +4,7 @@
 # Steps to be done
 # steps: "taxonomy"
 # steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning", "antismash"] #TODO: "function", "eukaryotes", "coassembly"
-steps: ["preprocessing", "assembly", "taxonomy"] #,"kaiju", "contig_taxonomy", "annotation", "seed"] #, "functions", "sylph", "antismash"] # TODO - "traits" # , "coverage"]
+steps: ["fastq", "preprocessing", "assembly", "taxonomy"] #,"kaiju", "contig_taxonomy", "annotation", "seed"] #, "functions", "sylph", "antismash"] # TODO - "traits" # , "coverage"]
 
 ############################################################
 # INPUT
@@ -28,6 +28,12 @@ samples: "config/rehab_samples.tsv" # USER_INPUT
 
 ############################################################
 # TOOLS 
+# ENA accession for FASTQ download
+fastq-dl:
+  accession: "PRJEB34634"
+  threads: 24
+
+
 # PREPROCESSING
 trim_galore:
   threads: 16

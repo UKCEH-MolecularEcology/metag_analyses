@@ -35,6 +35,14 @@ TARGETS = []
 
 # TARGETS.append("status/prepare_input.done") # TEST
 
+# Downloading ENA files based on accession
+if "fastq" in STEPS:
+    include:
+        "rules/fastq_download.smk"
+    TARGETS += [
+        "status/fastq_download.done"
+    ]
+
 # Human filtering & Preprocessing
 if "preprocessing" in STEPS:
     include:
