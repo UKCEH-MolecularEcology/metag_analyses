@@ -26,6 +26,9 @@ src_dir: "/home/users/susbus/tools/metag_analyses/scripts"
 # Samples (if a relative path, relative to this repo)
 samples: "config/rehab_samples.tsv" # USER_INPUT
 
+# Metagenomes list (FOR REHAB STUDY ONLY)
+manifest: "config/rehab_metagenomes_list.csv"
+
 ############################################################
 # TOOLS 
 # ENA accession for FASTQ download
