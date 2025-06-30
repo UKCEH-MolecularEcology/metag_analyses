@@ -11,6 +11,12 @@ download_fastq:
   qos: "high"
   account: "pacific"
 
+concat_fastq:
+  time: "1-00:00:00"
+  partition: "standard"
+  qos: "high"
+  account: "pacific"
+
 input_short:
   partition: "standard"
   time: "0-00:40:00"
