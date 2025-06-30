@@ -59,14 +59,16 @@ rule concat_fastq:
     params:
         fastq_dir=directory(os.path.join(RESULTS_DIR, "fastq")),
         output_dir=directory(os.path.join(RESULTS_DIR, "concatenated_fastq")),
-        src=os.path.join(SRC_DIR, "concat_fastq.py")
+        src=os.path.join(SRC_DIR, "parallel_concat_fastq.py")
+    threads:
+        config["fastq-dl"]["threads"]
     log:
         os.path.join(RESULTS_DIR, "logs/fastq/concat_fastq.log")
     message:
         "Concatenating FASTQ files"
     shell:
         "(date && "
-        "python {params.src} -m {input.manifest} -f {params.fastq_dir} -o {params.output_dir} && "
+        "python {params.src} -m {input.manifest} -f {params.fastq_dir} -o {params.output_dir} -t {threads} && "
         "touch {output.done} && "
         "date) &> {log}"
 
