@@ -46,6 +46,6 @@ rule download_fastq:
     shell:
         """
         mkdir -p {output}
-        (date && fastq-dl -o {output.dir} -a {params.accession} --cpus {params.threads} --force --group-by-sample && touch {output.dummy} && date) &> {log}
+        (date && fastq-dl -o {output.dir} -a {params.accession} --cpus {params.threads} --group-by-sample && touch {output.dummy} && date) &> {log}
         """
 

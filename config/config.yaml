@@ -4,7 +4,7 @@
 # Steps to be done
 # steps: "taxonomy"
 # steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning", "antismash"] #TODO: "function", "eukaryotes", "coassembly"
-steps: ["fastq"] #, "preprocessing", "assembly", "taxonomy"] #,"kaiju", "contig_taxonomy", "annotation", "seed"] #, "functions", "sylph", "antismash"] # TODO - "traits" # , "coverage"]
+steps: ["fastq", "preprocessing", "assembly", "taxonomy"] #,"kaiju", "contig_taxonomy", "annotation", "seed"] #, "functions", "sylph", "antismash"] # TODO - "traits" # , "coverage"]
 
 ############################################################
 # INPUT
@@ -43,7 +43,7 @@ quast:
 
 # FILTERING 
 filter:
-  fasta: "/home/users/susbus/databases/hg38/GRCh38_latest_genomic.fna" # Downloaded on 2023-11-16 from https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz
+  fasta: "/gws/nopw/j04/pacific/databases/hg38/GRCh38_latest_genomic.fna" # Downloaded on 2023-11-16 from https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz
 
 # QUALITY
 fastqc:
@@ -51,7 +51,7 @@ fastqc:
 
 # CLASSIFICATION
 kraken2:
-  db: "/home/users/susbus/databases/kraken2/pluspfp/"
+  db: "/gws/nopw/j04/pacific/databases/kraken2/pluspfp/"
   confidence: 0.2
   contig_confidence: 0.2
   threads: 64
@@ -63,13 +63,13 @@ kraken2:
 kaiju:
   threads: 12
   level: "species"
-  fmi: "/home/users/susbus/databases/kaiju/kaiju_db_nr_euk.fmi"
-  nodes: "/home/users/susbus/databases/kaiju/nodes.dmp"
-  names: "/home/users/susbus/databases/kaiju/names.dmp"
+  fmi: "/gws/nopw/j04/pacific/databases/kaiju/kaiju_db_nr_euk.fmi"
+  nodes: "/gws/nopw/j04/pacific/databases/kaiju/nodes.dmp"
+  names: "/gws/nopw/j04/pacific/databases/kaiju/names.dmp"
 
 # Struo2 database from the Ruth Ley lab
 struo2_kraken2:
-  db: "/home/users/susbus/databases/kraken2/struo2/struo2_db/"
+  db: "/gws/nopw/j04/pacific/databases/kraken2/struo2/"
   threads: 64
 
 # Bracken
@@ -82,7 +82,7 @@ bracken:
 # https://wwood.github.io/singlem/Installation
 singlem:
   threads: 36
-  db: "/home/users/susbus/databases/singlem/S5.4.0.GTDB_r226.metapackage_20250331.smpkg.zb" # S3.2.1.GTDB_r214.metapackage_20231006.smpkg.zb
+  db: "/gws/nopw/j04/pacific/databases/singlem/S5.4.0.GTDB_r226.metapackage_20250331.smpkg.zb" # S3.2.1.GTDB_r214.metapackage_20231006.smpkg.zb
 
 # MEGAHIT
 # https://github.com/voutcn/megahit
@@ -106,8 +106,8 @@ eukulele:
   threads: 64
   db: "phylodb"
   aligner: "diamond"  # options: "blast" or "diamond"
-  scratch: "/gpfs01/scratch/susbus/results/rehab/eukulele_scratch"
-  ref_dir: "/home/users/susbus/databases"
+  scratch: "/gws/nopw/j04/pacific/rehab/eukulele_scratch"
+  ref_dir: "/gws/nopw/j04/pacific/databases"
 
 # MAPPING
 bwa:
@@ -128,7 +128,7 @@ magiclamp:
 # EGGNOG
 # https://github.com/eggnogdb/eggnog-mapper
 eggnog:
-  db: "/home/users/susbus/databases/eggnog" ###USER INPUT REQUIRED###
+  db: "/gws/nopw/j04/pacific/databases/eggnog" ###USER INPUT REQUIRED###
   threads: 16
   final_threads: 24
   itype: "proteins"  # chose 'metagenome' if prediction is used
@@ -140,9 +140,9 @@ eggnog:
 # SEED
 # https://github.com/transcript/samsa2
 seed:
-  db: "/home/users/susbus/databases/seed"
-  dmnd_db: "/home/users/susbus/databases/seed/subsys_db.dmnd"
-  fa_db: "/home/users/susbus/databases/seed/subsys_db.fa"
+  db: "/gws/nopw/j04/pacific/databases/seed"
+  dmnd_db: "/gws/nopw/j04/pacific/databases/seed/subsys_db.dmnd"
+  fa_db: "/gws/nopw/j04/pacific/databases/seed/subsys_db.fa"
   threads: 24
 
 # CLUSTERING
@@ -198,7 +198,7 @@ drep:
 
 gtdbtk:
   threads: 64
-  path: "/home/users/susbus/databases/gtdbtk/release226/release226"
+  path: "/gws/nopw/j04/pacific/databases/gtdbtk2/release226/release226"
 
 antismash:
   threads: 16
