@@ -198,7 +198,7 @@ drep:
 
 gtdbtk:
   threads: 64
-  path: "/gws/nopw/j04/pacific/databases/gtdbtk2/release226/release226"
+  path: "/gws/nopw/j04/pacific/databases/gtdbtk2/release226"
 
 antismash:
   threads: 16
