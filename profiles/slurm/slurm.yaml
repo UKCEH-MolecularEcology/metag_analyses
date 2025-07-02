@@ -1,5 +1,5 @@
 __default__:
-  time: "0-00:30:00"
+  time: "0-02:00:00"
   partition: "standard"
   qos: "high"
   account: "pacific"
