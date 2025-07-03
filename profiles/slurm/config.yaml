@@ -19,11 +19,11 @@ configfile:
 default-resources:
   # tmp directory
   - tmpdir="/gws/nopw/j04/pacific/tmp" # USER_INPUT
-  - partition="standard" # USER_INPUT
+  - slurm_partition="standard" # USER_INPUT
   - mem_mb=max(2*input.size_mb, 1000)
   - qos="high"
   - slurm_account=pacific
-  - runtime=360
+  - runtime=360  
 #  - slurm_account=tgac
 #  - exclude="n83029" # USER_INPUT
 
