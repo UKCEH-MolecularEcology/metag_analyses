@@ -25,7 +25,7 @@ properties:
       #    description: sample grouping
 
 required:
-  - Sample_ID
+  #  - Sample_ID
   # - group # TODO
   # - sR1 # TODO
   # - sR2 # TODO

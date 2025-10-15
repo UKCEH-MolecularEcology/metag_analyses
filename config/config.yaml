@@ -4,7 +4,7 @@
 # Steps to be done
 # steps: "taxonomy"
 # steps: ["preprocessing", "taxonomy", "assembly", "contig_taxonomy", "kaiju", "annotation", "coverage", "seed", "cluster", "amr", "binning", "antismash"] #TODO: "function", "eukaryotes", "coassembly"
-steps: ["functions", "sylph"] #, "antismash"] # TODO - "traits" # , "coverage"]
+steps: ["coassembly"] #, "antismash"] # TODO - "traits" # , "coverage"]
 
 ############################################################
 # INPUT
@@ -82,7 +82,7 @@ singlem:
 # https://github.com/voutcn/megahit
 megahit:
   threads: 68
-  coassembly_threads: 70
+  coassembly_threads: 64
 
 # DE-DUPLICATION
 clumpify:

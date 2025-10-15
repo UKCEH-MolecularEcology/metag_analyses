@@ -15,5 +15,5 @@ properties:
     type: string
 
 required:
-  - results_dir
-  - samples
+  #  - results_dir
+  #- samples
