@@ -162,14 +162,18 @@ rule merge_abx_biosynthesis:
         # Create an empty list to store DataFrames
         dfs = []
 
-        # Read each input file and append the DataFrame to the list
-        for file in input[0]:
-            df = pd.read_csv(file, sep='\t')
-            dfs.append(df)
+        for file in input:
+            if os.path.isfile(file):  # Check if the file exists
+                try:
+                    df = pd.read_csv(file, sep='\t')  # Change sep if needed
+                    dfs.append(df)
+                except Exception as e:
+                    print(f"Error reading {file}: {e}")
+            else:
+                print(f"{file} is not a file.")
 
-        # Concatenate all DataFrames in the list
-        merged_df = pd.concat(dfs, ignore_index=True)
-
-        # Save the merged DataFrame to a file
-        merged_df.to_csv(output[0], sep='\t', index=False)
-
+        if dfs:  # Only merge if there are DataFrames to merge
+            merged_df = pd.concat(dfs, ignore_index=True)
+            merged_df.to_csv(output[0], sep='\t', index=False)
+        else:
+            print("No valid files to merge.")

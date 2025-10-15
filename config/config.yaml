@@ -206,4 +206,4 @@ sylph:
   fundb_url: "http://faust.compbio.cs.cmu.edu/sylph-stuff/fungi-refseq-2024-07-25-c200-v0.3.syldb"
 
 # Antibiotic biosynthesis KEGG IDs
-kegg_ids: "ko00521|ko00522|ko00523|ko00311|ko02611|ko01055|ko01051|ko00522"
+kegg_ids: "ko00521|ko00522|ko00523|ko00311|ko00261|ko01055|ko01051|ko00522"
