@@ -1,0 +1,8 @@
+name: mapping
+channels:
+  - bioconda
+  - conda-forge
+  - default
+dependencies:
+  - bowtie2
+  - samtools

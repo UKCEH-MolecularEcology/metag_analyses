@@ -1,0 +1,11 @@
+name: remag
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - git
+  # remag itself is installed by the `install_remag` rule (pip), so that the
+  # install method (PyPI vs from-source) stays configurable. This env is shared
+  # by the install_remag and remag rules, so the pip install persists.

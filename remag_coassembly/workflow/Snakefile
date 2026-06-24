@@ -1,0 +1,160 @@
+# ============================================================
+# Coassembly (MEGAHIT) -> remap all samples -> REMAG
+# Inputs: QC'd paired-end reads listed in config/samples.tsv
+# ============================================================
+import pandas as pd
+
+configfile: "config/config.yaml"
+
+OUT = config["outdir"]
+
+samples = pd.read_csv(config["samples"], sep="\t", comment="#").set_index("sample", drop=False)
+SAMPLES = list(samples["sample"])
+
+# comma-separated read lists for MEGAHIT coassembly
+R1_LIST = ",".join(samples.loc[s, "r1"] for s in SAMPLES)
+R2_LIST = ",".join(samples.loc[s, "r2"] for s in SAMPLES)
+
+
+rule all:
+    input:
+        f"{OUT}/remag/bins.csv",
+
+
+# ------------------------------------------------------------
+# 1. Coassembly of ALL samples together with MEGAHIT
+# ------------------------------------------------------------
+rule megahit_coassembly:
+    input:
+        r1=[samples.loc[s, "r1"] for s in SAMPLES],
+        r2=[samples.loc[s, "r2"] for s in SAMPLES],
+    output:
+        contigs=f"{OUT}/assembly/final.contigs.fa",
+    params:
+        r1=R1_LIST,
+        r2=R2_LIST,
+        preset=config["megahit"]["preset"],
+        minlen=config["megahit"]["min_contig_len"],
+        kmin=config["megahit"]["kmin"],
+        kmax=config["megahit"]["kmax"],
+        kstep=config["megahit"]["kstep"],
+        mem=config["megahit"]["memory"],
+        outdir=lambda wc: f"{OUT}/assembly/megahit",
+    threads: 64
+    conda:
+        "../envs/megahit.yaml"
+    shell:
+        # MEGAHIT requires the output dir to NOT exist, so remove it first.
+        r"""
+        rm -rf {params.outdir}
+        megahit \
+            -1 {params.r1} \
+            -2 {params.r2} \
+            --presets {params.preset} \
+            --k-min {params.kmin} --k-max {params.kmax} --k-step {params.kstep} \
+            --min-contig-len {params.minlen} \
+            -m {params.mem} \
+            -t {threads} \
+            -o {params.outdir}
+        cp {params.outdir}/final.contigs.fa {output.contigs}
+        """
+
+
+# ------------------------------------------------------------
+# 2. Index the coassembly for mapping
+# ------------------------------------------------------------
+rule bowtie2_build:
+    input:
+        contigs=f"{OUT}/assembly/final.contigs.fa",
+    output:
+        idx=multiext(
+            f"{OUT}/assembly/index/coassembly",
+            ".1.bt2l", ".2.bt2l", ".3.bt2l", ".4.bt2l", ".rev.1.bt2l", ".rev.2.bt2l",
+        ),
+    params:
+        prefix=f"{OUT}/assembly/index/coassembly",
+    threads: 16
+    conda:
+        "../envs/mapping.yaml"
+    shell:
+        # --large-index: a 450-sample coassembly will exceed the 32-bit index limit.
+        "bowtie2-build --large-index --threads {threads} {input.contigs} {params.prefix}"
+
+
+# ------------------------------------------------------------
+# 3. Map EACH sample back to the coassembly -> sorted, indexed BAM
+#    (this is the differential coverage signal REMAG uses)
+# ------------------------------------------------------------
+rule map_sample:
+    input:
+        idx=rules.bowtie2_build.output.idx,
+        r1=lambda wc: samples.loc[wc.sample, "r1"],
+        r2=lambda wc: samples.loc[wc.sample, "r2"],
+    output:
+        bam=f"{OUT}/bams/{{sample}}.sorted.bam",
+        bai=f"{OUT}/bams/{{sample}}.sorted.bam.bai",
+    params:
+        prefix=f"{OUT}/assembly/index/coassembly",
+    threads: config["mapping"]["threads"]
+    conda:
+        "../envs/mapping.yaml"
+    shell:
+        r"""
+        bowtie2 -x {params.prefix} -1 {input.r1} -2 {input.r2} \
+            -p {threads} --no-unal \
+        | samtools sort -@ {threads} -o {output.bam} -
+        samtools index -@ {threads} {output.bam}
+        """
+
+
+# ------------------------------------------------------------
+# 4. Install REMAG into its conda env (writes a sentinel)
+# ------------------------------------------------------------
+rule install_remag:
+    output:
+        marker=touch(f"{OUT}/remag/.remag_installed"),
+    params:
+        method=config["remag"]["install_method"],
+        version=config["remag"]["install_version"],
+        repo=config["remag"]["install_repo"],
+        ref=config["remag"]["install_ref"],
+    conda:
+        "../envs/remag.yaml"
+    shell:
+        r"""
+        if [ "{params.method}" = "source" ]; then
+            pip install --no-cache-dir "git+{params.repo}@{params.ref}"
+        elif [ -n "{params.version}" ]; then
+            pip install --no-cache-dir "remag=={params.version}"
+        else
+            pip install --no-cache-dir remag
+        fi
+        remag --help > /dev/null   # fail fast if the CLI is not on PATH
+        """
+
+
+# ------------------------------------------------------------
+# 5. REMAG: one run, all sample BAMs as repeated -c flags
+# ------------------------------------------------------------
+rule remag:
+    input:
+        installed=f"{OUT}/remag/.remag_installed",
+        contigs=f"{OUT}/assembly/final.contigs.fa",
+        bams=expand(f"{OUT}/bams/{{sample}}.sorted.bam", sample=SAMPLES),
+        bais=expand(f"{OUT}/bams/{{sample}}.sorted.bam.bai", sample=SAMPLES),
+    output:
+        bins=f"{OUT}/remag/bins.csv",
+    params:
+        cov=lambda wc, input: " ".join(f"-c {b}" for b in input.bams),
+        outdir=f"{OUT}/remag",
+        extra=config["remag"]["extra"],
+    threads: config["remag"]["threads"]
+    conda:
+        "../envs/remag.yaml"
+    shell:
+        r"""
+        remag {input.contigs} \
+            {params.cov} \
+            -o {params.outdir} \
+            {params.extra}
+        """

@@ -1,0 +1,34 @@
+# ============================================================
+# Config: coassembly + remap + REMAG  (reads already QC'd)
+# ============================================================
+
+# TSV with header: sample <tab> r1 <tab> r2
+# r1/r2 = absolute paths to QC'd paired-end fastq.gz files.
+samples: "config/450_samples.tsv"
+
+outdir: "remag_results"
+
+# ---- MEGAHIT coassembly ----
+megahit:
+  preset: "meta-large"        # high-complexity coassembly of many samples
+  min_contig_len: 1000        # contigs shorter than this are dropped
+  kmin: 27
+  kmax: 127
+  kstep: 10
+  memory: 0.9                 # fraction of node RAM MEGAHIT may use
+
+# ---- read remapping (bowtie2) ----
+mapping:
+  threads: 24
+
+# ---- REMAG ----
+remag:
+  # how install_remag installs REMAG into its conda env:
+  #   "pypi"   -> pip install remag (optionally pinned via install_version)
+  #   "source" -> pip install from the git repo (install_ref = branch/tag/commit)
+  install_method: "pypi"
+  install_version: ""         # e.g. "1.2.0"; empty = latest. Used when method=pypi
+  install_repo: "https://github.com/danielzmbp/remag.git"
+  install_ref: "main"         # branch/tag/commit. Used when method=source
+  extra: ""                   # e.g. "-m single-cell" or "--min-contig-length 2000"
+  threads: 64

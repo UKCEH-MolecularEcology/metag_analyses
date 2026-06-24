@@ -1,0 +1,10 @@
+sample	r1	r2
+SAMPLE001	/abs/path/SAMPLE001_R1.fastq.gz	/abs/path/SAMPLE001_R2.fastq.gz
+SAMPLE002	/abs/path/SAMPLE002_R1.fastq.gz	/abs/path/SAMPLE002_R2.fastq.gz
+# One row per sample, 450 total. Lines starting with # are ignored.
+# Build it from your QC'd reads, e.g.:
+#   printf 'sample\tr1\tr2\n' > config/samples.tsv
+#   for r1 in /data/qc_reads/*_R1.fastq.gz; do
+#     s=$(basename "$r1" _R1.fastq.gz)
+#     printf '%s\t%s\t%s\n' "$s" "$r1" "${r1/_R1/_R2}" >> config/samples.tsv
+#   done
