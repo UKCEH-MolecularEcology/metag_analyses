@@ -13,7 +13,9 @@ rule binning:
     input:
         os.path.join(RESULTS_DIR, "bins/metabat"),
         os.path.join(RESULTS_DIR, "bins/metabinner_cov.txt"),
-        os.path.join(RESULTS_DIR, "bins/concoct/concoct_clustering_merged.csv")
+        os.path.join(RESULTS_DIR, "bins/concoct/concoct_clustering_merged.csv"),
+        os.path.join(RESULTS_DIR, "bins/concoct_bins")
+#        os.path.join(RESULTS_DIR, "bins/semibin")
     output:
         touch("status/binning.done")
 
@@ -101,6 +103,25 @@ rule concoct:
         "merge_cutup_clustering.py $(dirname {output})/concoct_clustering_gt1000.csv > {output} && "
         "date) 2> {log.err} > {log.out}"        
 
+rule concoct_bins:
+    input:
+        cluster=os.path.join(RESULTS_DIR,"bins/concoct/concoct_clustering_merged.csv"),
+        fa=os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta")
+    output:
+        directory(os.path.join(RESULTS_DIR,"bins/concoct_bins"))
+    conda:
+        os.path.join(ENV_DIR, "concoct.yaml")
+    log:
+        out=os.path.join(RESULTS_DIR, "logs/concoct_bins.out.log"),
+        err=os.path.join(RESULTS_DIR, "logs/concoct_bins.err.log")
+    message:
+        "Extracting concoct bins"
+    shell:
+        "(date && mkdir {output[0]} && "
+        "extract_fasta_bins.py {input.fa} {input.cluster} --output_path {output} && "
+        """cd {output[0]} && for filename in *.fa; do awk -v fname="concoct" '/^>/ {{print $0 "_" fname; next}} {{print}}' "$filename" | sed 's/>>s/>s/g/' > "temp.fa" && mv "temp.fa" "$filename"; done && """
+        "date) 2> {log.err} > {log.out}"
+
 rule metabinner_install:
     output:
         dbs=directory(os.path.join(DB_DIR, "MetaBinner"))
@@ -176,3 +197,23 @@ rule metabinner:
         "mv $(dirname {output})/metabinner_res/* $(dirname {output}) && "
         "date) 2> {log.err} > {log.out}"        
 
+#rule semibin:
+#    input:
+#        contig=os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta"),
+#        bam=expand(os.path.join(RESULTS_DIR,"bam/{sid}/cat_assembly_{sid}.bam"), sid=SAMPLES.index)
+#    output:
+#        bins=directory(os.path.join(RESULTS_DIR, "bins/semibin/"))
+#    conda:
+#        os.path.join(ENV_DIR, "semibin.yaml")
+#    log:
+#        out=os.path.join(RESULTS_DIR, "logs/semibin.out.log"),
+#        err=os.path.join(RESULTS_DIR, "logs/semibin.err.log")
+#    params:
+#        env=config["semibin"]["env"]
+#    threads:
+#        config["semibin"]["threads"]
+#    message:
+#        "Running SemiBin2 on concatenated assembly"
+#    shell:
+#        "(date && SemiBin2 multi_easy_bin -i {input.contig} -b {input.bam} -o {output.bins} -t {threads} && date) 2> {log.err} > {log.out}"
+#

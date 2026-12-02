@@ -22,43 +22,45 @@ rule coassembly:
 
 ############################################
 # Concatenating the reads
-rule concat:
-    input:
-        sr1=expand(os.path.join(DATA_DIR, "{sid}_filtered.R1.fq"), sid=SAMPLES),
-        sr2=expand(os.path.join(DATA_DIR, "{sid}_filtered.R2.fq"), sid=SAMPLES)
-    output:
-        or1=os.path.join(RESULTS_DIR, "coassembly/reads/merged_R1.fq"),
-        or2=os.path.join(RESULTS_DIR, "coassembly/reads/merged_R2.fq")
-    log:
-        os.path.join(RESULTS_DIR, "logs/concat_reads.log")
-    message:
-        "Concatenating all reads for coassembly"
-    shell:
-        "(date && cat {input.sr1} > {output.or1} && "
-        "cat {input.sr2} > {output.or2} && date) &> >(tee {log})"
-
-rule coassembly_dedup:
-    input:
-        r1=rules.concat.output.or1,
-        r2=rules.concat.output.or2
-    output:
-        odup1=os.path.join(RESULTS_DIR, "coassembly/dedup/merged_R1.fq"),
-        odup2=os.path.join(RESULTS_DIR, "coassembly/dedup/merged_R2.fq")
-    log:
-        os.path.join(RESULTS_DIR, "logs/deduplicate_coassembly_reads.log")
-    threads:
-        config["clumpify"]["threads"]
-    conda:
-        os.path.join(ENV_DIR, "bbmap.yaml")
-    message:
-        "Removing duplicate reads for easier downstream assembly"
-    shell:
-        "(date && clumpify.sh in={input.r1} in2={input.r2} out={output.odup1} out2={output.odup2} dupedist={config[clumpify][dupedist]} dedupe=t optical=t threads={threads} groups={config[clumpify][groups]} -Xmx{config[clumpify][memory]} && date) &> >(tee {log})"
+#rule concat:
+#    input:
+#        sr1=expand(os.path.join(DATA_DIR, "{sid}_filtered.R1.fq"), sid=SAMPLES),
+#        sr2=expand(os.path.join(DATA_DIR, "{sid}_filtered.R2.fq"), sid=SAMPLES)
+#    output:
+#        or1=os.path.join(RESULTS_DIR, "coassembly/reads/merged_R1.fq"),
+#        or2=os.path.join(RESULTS_DIR, "coassembly/reads/merged_R2.fq")
+#    log:
+#        os.path.join(RESULTS_DIR, "logs/concat_reads.log")
+#    message:
+#        "Concatenating all reads for coassembly"
+#    shell:
+#        "(date && cat {input.sr1} > {output.or1} && "
+#        "cat {input.sr2} > {output.or2} && date) &> >(tee {log})"
+#
+#rule coassembly_dedup:
+#    input:
+#        r1=rules.concat.output.or1,
+#        r2=rules.concat.output.or2
+#    output:
+#        odup1=os.path.join(RESULTS_DIR, "coassembly/dedup/merged_R1.fq"),
+#        odup2=os.path.join(RESULTS_DIR, "coassembly/dedup/merged_R2.fq")
+#    log:
+#        os.path.join(RESULTS_DIR, "logs/deduplicate_coassembly_reads.log")
+#    threads:
+#        config["clumpify"]["threads"]
+#    conda:
+#        os.path.join(ENV_DIR, "bbmap.yaml")
+#    message:
+#        "Removing duplicate reads for easier downstream assembly"
+#    shell:
+#        "(date && clumpify.sh in={input.r1} in2={input.r2} out={output.odup1} out2={output.odup2} dupedist={config[clumpify][dupedist]} dedupe=t optical=t threads={threads} groups={config[clumpify][groups]} -Xmx{config[clumpify][memory]} && date) &> >(tee {log})"
 
 rule coassembly_megahit:
     input:
-        sr1=rules.coassembly_dedup.output.odup1,
-        sr2=rules.coassembly_dedup.output.odup2
+        sr1=expand(os.path.join(RESULTS_DIR, "preprocessed/reads/{sid}/{sid}_filtered.R1.fq"), sid=SAMPLES.index),
+        sr2=expand(os.path.join(RESULTS_DIR, "preprocessed/reads/{sid}/{sid}_filtered.R2.fq"), sid=SAMPLES.index)
+#        sr1=rules.coassembly_dedup.output.odup1,
+#        sr2=rules.coassembly_dedup.output.odup2
     output:
         os.path.join(RESULTS_DIR, "coassembly/assembly/COASSEMBLY.fasta")
     log:

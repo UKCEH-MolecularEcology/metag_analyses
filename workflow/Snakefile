@@ -47,8 +47,11 @@ if "preprocessing" in STEPS:
 if "taxonomy" in STEPS:
     include:
         "rules/taxonomy.smk"
+    include:
+        "rules/singlem.smk"
     TARGETS += [
-        "status/taxonomy.done"
+        "status/taxonomy.done",
+        "status/singlem.done"
     ]
 
 # Assembly
@@ -65,6 +68,14 @@ if "contig_taxonomy" in STEPS:
         "rules/contig_taxonomy.smk"
     TARGETS += [
         "status/contig_taxonomy.done"
+    ]
+
+# SYLPH
+if "sylph" in STEPS:
+    include:
+        "rules/sylph.smk"
+    TARGETS += [
+        "status/sylph.done"
     ]
 
 # Kaiju
@@ -125,10 +136,12 @@ if "binning" in STEPS:
         "rules/dereplicate.smk"
     include:
         "rules/bin_taxqual.smk"
+    include:
+        "rules/semibin.smk"
     TARGETS += [
         "status/cluster.done", 
-        "status/binning.done", 
-        "status/dereplicate.done",
+        "status/binning.done",
+        "status/semibin.done",
         "status/bin_taxqual.done"
     ]
 
@@ -136,8 +149,11 @@ if "binning" in STEPS:
 if "coverage" in STEPS:
     include:
         "rules/coverage.smk"
+    include:
+        "rules/bin_coverage.smk"
     TARGETS += [
-        "status/coverage.done"
+        "status/coverage.done",
+        "status/bin_coverage.done"
     ]
 
 # Functions
@@ -156,6 +172,26 @@ if "seed" in STEPS:
         "rules/seed.smk"
     TARGETS += [
         "status/seed.done"
+    ]
+
+
+# Traits
+if "traits" in STEPS:
+    include:
+        "rules/microtrait.smk"
+    include:
+        "rules/metathermo.smk"
+    TARGETS += [
+        "status/microtrait.done",
+        "status/metathermo.done"
+    ]
+
+# antiSMASH
+if "antismash" in STEPS:
+    include:
+        "rules/antismash.smk"
+    TARGETS += [
+        "status/antismash.done"
     ]
 
 # No targets

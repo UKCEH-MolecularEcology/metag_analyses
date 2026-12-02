@@ -21,18 +21,36 @@ rule dereplicate:
 
 
 ############################################
+# Concatetnating the assemblies for binning
+rule ass_cat_drep:
+    input:
+        expand(os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}_modified.fasta"), sid=SAMPLES.index)
+    output:
+        os.path.join(RESULTS_DIR, "assembly/cat_assembly_drep.fasta")  # "/prj/DECODE/socd/results/assembly/modified_cat_assembly_drep.fasta" 
+    log:
+        os.path.join(RESULTS_DIR, "logs/assembly/concatenation.log")
+    message:
+        "Concatenating all assemblies"
+    shell:
+        "(date && cat {input} > {output} && date) &> >(tee {log})"
+
+
 # Dereplicating the bins
 rule prepare_dasTool:
     input:
         metabat=rules.metabat2.output,
-        concoct=rules.concoct.output,
-        metabinner=rules.metabinner.output
+        concoct=rules.concoct.output
+#        metabinner=rules.metabinner.output
+#        semibin=os.path.join(RESULTS_DIR, "bins/semibin/bins"),
+#        dummy=os.path.join(RESULTS_DIR, "dummy/unzip.semibin.done")
     output:
         metabatout=os.path.join(RESULTS_DIR, "bins/dastool/metabat_das.tsv"),
         concoctout=os.path.join(RESULTS_DIR, "bins/dastool/concoct_das.tsv"),
-        metabinnerout=os.path.join(RESULTS_DIR, "bins/dastool/metabinner_das.tsv")
+#        metabinnerout=os.path.join(RESULTS_DIR, "bins/dastool/metabinner_das.tsv")
+#        semibinout=os.path.join(RESULTS_DIR, "bins/dastool/semibin_das.tsv")
     params:
-        value="bin"
+        value="bin",
+        src=os.path.join(SRC_DIR, "Fasta_to_Contig2Bin.sh")
     conda: 
         os.path.join(ENV_DIR, "dastool.yaml")
     log:
@@ -42,18 +60,20 @@ rule prepare_dasTool:
         "Preparing files for DasTool"
     shell:
         """
-        (date && Fasta_to_Contig2Bin.sh -e fa -i {input.metabat} > {output.metabatout} && 
+        (date && mkdir -p $(dirname {output.metabatout}) && {params.src} -e fa -i {input.metabat} > {output.metabatout} && 
         perl -pe 's/metabat./{params.value}_metabat_/g' {output.metabatout} > t.txt && mv t.txt {output.metabatout} && 
-        perl -pe 's/\t/\t{params.value}_metabinner_/g' {input.metabinner} > {output.metabinnerout} && 
-        perl -pe 's/,/\t{params.value}_concoct_/g' {input.concoct} | tail -n +2 > {output.concoctout} && date) 2> {log.err} > {log.out}
+        perl -pe 's/,/\t{params.value}_concoct_/g' {input.concoct} | tail -n +2 | sed 's/>s/s/g' > {output.concoctout} && date) 2> {log.err} > {log.out}
         """
+#       perl -pe 's/\t/\t{params.value}_metabinner_/g' {input.metabinner} > {output.metabinnerout} &&
+
 
 rule dasTool:
     input:
         metabat=rules.prepare_dasTool.output.metabatout,
         concoct=rules.prepare_dasTool.output.concoctout,
-        metabinner=rules.prepare_dasTool.output.metabinnerout,
-        cont=rules.cat_filter_length.output
+#        metabinner=rules.prepare_dasTool.output.metabinnerout,
+#        semibin=rules.prepare_dasTool.output.semibinout,
+        cont=rules.ass_cat_drep.output
     output:
         os.path.join(RESULTS_DIR, "bins/dastool/das_DASTool_summary.tsv")
     conda:
@@ -63,14 +83,16 @@ rule dasTool:
         err=os.path.join(RESULTS_DIR, "logs/dasTool.err.log")
     threads:
         config["dasTool"]["threads"]
+    params:
+        src=config["dasTool"]["bin"]
     message:
         "Running DasTool"
     shell:
-        """
-        (date && 
-        DAS_Tool -i {input.concoct},{input.metabat},{input.metabinner} -l concoct,metabat,metabinner -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads} && 
-        date) 2> {log.err} > {log.out}        
-        """
+        "(date && "
+        "{params.src} -i {input.concoct},{input.metabat} -l concoct,metabat -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads} && "
+        "date) 2> {log.err} > {log.out}"        
+      
+# {params.src} -i {input.concoct},{input.metabat},{input.semibin} -l concoct,metabat,semibin -c {input.cont} -o $(dirname {output})/das --write_bins --search_engine diamond --threads {threads}
 
 rule checkm:
     input:
@@ -107,9 +129,11 @@ def symlink_relative(files, input_dir, output_dir):
     """create symlink with and adjust for relative path"""
 
     input_dir_rel=os.path.relpath(input_dir, output_dir)
-
+    
     for f in files:
-        os.symlink(os.path.join(input_dir_rel, f), os.path.join(output_dir, f))
+        source_path = os.path.join(input_dir_rel, f)
+        target_path = os.path.join(output_dir, f)
+        os.symlink(source_path, target_path)
         
 rule get_all_bins:
     input:
@@ -118,12 +142,10 @@ rule get_all_bins:
         directory(os.path.join(RESULTS_DIR,"bins/binsbeforedrep")),
     run:
         os.mkdir(output[0])
-        #folder=os.path.dirname(input.bins)
-        for files in input.bins:
-            bin_folder=os.path.dirname(files) + '/das_DASTool_bins'
-            fasta_files=[f for f in os.listdir(bin_folder) if f.endswith(".fa")]
-            symlink_relative(fasta_files, bin_folder, output[0])
-
+        bin_folder = os.path.join(os.path.dirname(input.bins), 'das_DASTool_bins')
+        fasta_files = [f for f in os.listdir(bin_folder) if f.endswith(".fa")]
+        symlink_relative(fasta_files, bin_folder, output[0])
+           
 rule drep:
     input:
         check=rules.drep_prepare.output.final,

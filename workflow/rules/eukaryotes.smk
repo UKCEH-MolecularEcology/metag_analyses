@@ -26,19 +26,19 @@ localrules: merge_cov, euk_abundances, merge_cov_all, euk_abundances_all
 # Preparing the files for eukaryote classification
 rule file_prep:
     input:
-        os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa")
+        faa=os.path.join(RESULTS_DIR, "prodigal/{sid}/{sid}.faa")
     output:
-        os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa")
+        faa=os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa")
     log:
         os.path.join(RESULTS_DIR, "logs/eukulele/{sid}.log")
     message:
         "Symlinking {wildcards.sid} for eukulele"
     shell:
-        "(date && ln -vs {input} {output} && date) &> >(tee {log})"
+        "(date && cp -v {input.faa} {output.faa} && date) &> >(tee {log})"
 
 rule eukulele:
     input:
-        os.path.join(RESULTS_DIR, "eukulele_input")
+        expand(os.path.join(RESULTS_DIR, "eukulele_input/{sid}.faa"), sid=SAMPLES.index)
     output:
         protected(directory(os.path.join(RESULTS_DIR, "eukulele_output")))
     conda:
@@ -55,13 +55,14 @@ rule eukulele:
     message:
         "Running EUKULELE"
     shell:
-        "(date && EUKulele all -m mets --sample_dir {input} --out_dir {output[0]} --database {params.db} --scratch {params.scratch} --CPUs {threads} --alignment_choice {params.aligner} --reference_dir {params.ref_dir} && "
+        "(date && EUKulele all -m mets --sample_dir $(dirname {input[0]}) --out_dir {output[0]} --database {params.db} --scratch {params.scratch} --CPUs {threads} --alignment_choice {params.aligner} --reference_dir {params.ref_dir} && "
         "date) &> >(tee {log})"
 
 # Merging EUKulele output with coverage (genes and contigs)
 rule merge_cov:
     input:
-        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt")
+        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt"),
+        euks=os.path.join(RESULTS_DIR, "eukulele_output")
     output:
         taxa=os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_all_taxa.txt"),
         euk=os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukaryotes.txt")
@@ -71,6 +72,8 @@ rule merge_cov:
         os.path.join(RESULTS_DIR, "logs/cov_merge.{sid}.log")
     message:
         "Merging Eukaryotic taxonomy with coverage for {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     run:
         tax=pd.read_csv(params.tax, header=0, sep="\t", index_col=0)
         cov=pd.read_csv(input.cov, header=None, sep=" ")
@@ -105,7 +108,7 @@ rule merge_cov:
 
 rule euk_abundances:
     input:
-        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukaryotes.txt"), sid=SAMPLES)
+        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukaryotes.txt"), sid=SAMPLES.index)
     output:
         os.path.join(RESULTS_DIR, "euk_tax_cov/merged_eukaryote_abundances.txt")
     log:
@@ -154,7 +157,8 @@ rule euk_abundances:
 
 rule merge_cov_all:
     input:
-        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt")
+        cov=os.path.join(RESULTS_DIR, "coverage/{sid}/{sid}_gene_coverage.txt"),
+        euks=os.path.join(RESULTS_DIR, "eukulele_output")
     output:
         os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukulele_ALL.txt")
     params:
@@ -163,6 +167,8 @@ rule merge_cov_all:
         os.path.join(RESULTS_DIR, "logs/cov_merge_all.{sid}.log")
     message:
         "Merging all EUKulele taxonomy with coverage for {wildcards.sid}"
+    wildcard_constraints:
+        sid="|".join(SAMPLES.index)
     run:
         tax=pd.read_csv(params.tax, header=0, sep="\t", index_col=0)
         cov=pd.read_csv(input.cov, header=None, sep=" ")
@@ -183,7 +189,7 @@ rule merge_cov_all:
 
 rule euk_abundances_all:
     input:
-        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukulele_ALL.txt"), sid=SAMPLES)
+        expand(os.path.join(RESULTS_DIR, "euk_tax_cov/{sid}_eukulele_ALL.txt"), sid=SAMPLES.index)
     output:
         os.path.join(RESULTS_DIR, "euk_tax_cov/merged_eukulele_all_abundances.txt")
     log:

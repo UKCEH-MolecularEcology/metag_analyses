@@ -136,6 +136,8 @@ test/**
 test
 status/**
 status
+localDB*
+**localDB**
 
 # Files
 *_orig*
@@ -152,3 +154,10 @@ references_bins/
 localDB**
 localDB/**
 *localDB*
+**local**
+localDB/*
+*.Rhistory*
+Rhistory**
+**.Rhistory**
+*localDB/.ncbirc*
+**locablDB*

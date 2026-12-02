@@ -22,10 +22,26 @@ rule taxqual:
 
 
 ############################################
+rule collect_bins:
+    input:
+        all=os.path.join(RESULTS_DIR, "bins/finalbins"),
+        semibin=os.path.join(RESULTS_DIR, "bins/semibin/finalbins"),
+        concoct=os.path.join(RESULTS_DIR,"bins/concoct_bins")
+    output:
+        bins=directory(os.path.join(RESULTS_DIR, "bins/all_finalbins"))
+    message:
+        "putting all the bins in one place"
+    shell:
+        "(date && mkdir {output.bins} && "
+        "cp -v {input.all}/*.fa {output.bins}/. && "
+        "cp -v {input.semibin}/*.fa {output.bins}/. && "
+        "cp -v {input.concoct}/*.fa {output.bins}/. && "
+        "date) &> >(tee {log})"
+
 # GTDBTK taxonomy
 rule gtdbtk:
     input:
-        rules.drep.output.final
+        rules.collect_bins.output.bins
     output:
         directory(os.path.join(RESULTS_DIR, "bins/gtdbtk_final"))
     log:
@@ -40,7 +56,7 @@ rule gtdbtk:
         "Running GTDB on MAGs"
     shell:
         "(date && "
-        "export GTDBTK_DATA_PATH={params} && gtdbtk classify_wf --cpus {threads} -x fa --genome_dir {input} --out_dir {output} && "
+        "export GTDBTK_DATA_PATH={params} && gtdbtk classify_wf --cpus {threads} -x fa --genome_dir {input} --out_dir {output} --skip_ani_screen && "
         "date) &> >(tee {log})"
 
 # install checkm database
@@ -60,12 +76,12 @@ rule checkm_db:
 # Checking bin quality
 rule checkm_final:
     input:
-        drep=rules.drep.output.final,
+        drep=rules.collect_bins.output.bins,
         db=rules.checkm_db.output[0]
     output:
         tsv=os.path.join(RESULTS_DIR, "bins/checkm2/quality_report.tsv")
     conda:
-        "checkm2"
+        "/hdd0/susbus/tools/conda_envs/checkm2" # "checkm2"
 #        os.path.join(ENV_DIR, "checkm.yaml")
     log:
         os.path.join(RESULTS_DIR, "logs/checkm/checkm.out.log")
@@ -78,7 +94,7 @@ rule checkm_final:
     message:
         "Running Final Checkm on dereplicated output"
     shell:
-        "(date && "
+        "(date && mkdir -p $(dirname $(dirname {output.tsv}))/checkm2_tmp && chmod -R 777 $(dirname $(dirname {output.tsv}))/checkm2_tmp && "
         "export CHECKM2DB={params.db} && "
-        "{params.checkm2} predict --threads {threads} -x {params.ext} --input {input} --output-directory $(dirname {output.tsv}) --force && "
-        "date) &> > (tee {log}"
+        "{params.checkm2} predict --tmpdir $(dirname $(dirname {output.tsv}))/checkm2_tmp  --threads {threads} -x {params.ext} --input {input.drep} --output-directory $(dirname {output.tsv}) --force && "
+        "date) &> >(tee {log})"

@@ -33,31 +33,51 @@ rule modify_fasta:
     message:
         "Adding filename to fasta headers: {wildcards.sid}"
     shell:
-        "(date && filename={wildcards.sid} && "
-        """awk -v filename="$filename" '/^>/ {{ print $1"_"filename; next }} 1' {input} > {output} && """
-        "date) &> >(tee {log})"
+        """(date && filename={wildcards.sid} && awk -v filename="$name" '/^>/ {{ sub(">", ">" filename ":"); }} 1' {input} > {output} && date) &> >(tee {log})"""
 
-# Concatetnating the assemblies for binning 
-rule ass_cat:
-    input:
-        expand(os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}_modified.fasta"), sid=SAMPLES.index)
-    output:
-        os.path.join(RESULTS_DIR, "assembly/cat_assembly.fasta")
-    log:
-        os.path.join(RESULTS_DIR, "logs/assembly/concatenation.log")
-    message:
-        "Concatenating all assemblies"
-    shell:
-        "(date && cat {input} > {output} && date) &> >(tee {log})"
+## Concatetnating the assemblies for binning 
+#rule ass_cat:
+#    input:
+#        expand(os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}_modified.fasta"), sid=SAMPLES.index)
+#    output:
+#        os.path.join(RESULTS_DIR, "assembly/cat_assembly.fasta")
+#    log:
+#        os.path.join(RESULTS_DIR, "logs/assembly/concatenation.log")
+#    message:
+#        "Concatenating all assemblies"
+#    shell:
+#        "(date && cat {input} > {output} && date) &> >(tee {log})"
+#
+## Clustering the assemblies for binning
+#rule cat_mmseqs2:
+#    input:
+#        rules.ass_cat.output
+#    output:
+#        os.path.join(RESULTS_DIR, "mmseqs/cat_assembly_rep_seq.fasta")
+#    log:
+#        os.path.join(RESULTS_DIR, "logs/mmseqs_cluster.log")
+#    conda:
+#        os.path.join(ENV_DIR, "mmseqs2.yaml")
+#    threads:
+#        config["mmseqs2"]["threads"]
+#    params:
+#        tmp=os.path.join(RESULTS_DIR, "tmpdir"),
+#        cov=config["mmseqs2"]["cov"],
+#        cov_mode=config["mmseqs2"]["cov_mode"],
+#        min_id=config["mmseqs2"]["min_id"]
+#    shell:
+#        "(date && "
+#        "mmseqs easy-linclust --threads {threads} --force-reuse 0 --cov-mode {params.cov_mode} --min-seq-id {params.min_id} -c {params.cov} {input} $(echo {output} | sed 's,_rep_seq.fasta,,g') {params.tmp} && "
+#        "date) &> >(tee {log})"
 
 # Clustering the assemblies for binning
-rule cat_mmseqs2:
+rule ass_mmseqs2:
     input:
-        rules.ass_cat.output
+        os.path.join(RESULTS_DIR, "assembly/{sid}/{sid}_modified.fasta")
     output:
-        os.path.join(RESULTS_DIR, "mmseqs/cat_assembly_rep_seq.fasta")
+        os.path.join(RESULTS_DIR, "mmseqs/{sid}/{sid}_rep_seq.fasta")
     log:
-        os.path.join(RESULTS_DIR, "logs/mmseqs_cluster.log")
+        os.path.join(RESULTS_DIR, "logs/mmseqs/{sid}_cluster.log")
     conda:
         os.path.join(ENV_DIR, "mmseqs2.yaml")
     threads:
@@ -69,12 +89,25 @@ rule cat_mmseqs2:
         min_id=config["mmseqs2"]["min_id"]
     shell:
         "(date && "
-        "mmseqs easy-cluster --threads {threads} --force-reuse 0 --cov-mode {params.cov_mode} --min-seq-id {params.min_id} -c {params.cov} {input} $(echo {output} | sed 's,_rep_seq.fasta,,g') {params.tmp} && "
+        "mmseqs easy-linclust --threads {threads} --force-reuse 0 --cov-mode {params.cov_mode} --min-seq-id {params.min_id} -c {params.cov} {input} $(echo {output} | sed 's,_rep_seq.fasta,,g') {params.tmp} && "
         "date) &> >(tee {log})"
+
+# Concatetnating the non-redundant assemblies for binning
+rule cat_ass_mmseqs2:
+    input:
+        expand(os.path.join(RESULTS_DIR, "mmseqs/{sid}/{sid}_modified.fasta"), sid=SAMPLES.index) # expand(os.path.join(RESULTS_DIR, "mmseqs/{sid}/{sid}_rep_seq.fasta"), sid=SAMPLES.index)
+    output:
+        os.path.join(RESULTS_DIR, "assembly/cat_assembly.fasta")
+    log:
+        os.path.join(RESULTS_DIR, "logs/assembly/concatenation.log")
+    message:
+        "Concatenating all assemblies"
+    shell:
+        "(date && cat {input} > {output} && date) &> >(tee {log})"
 
 rule cat_filter_length:
     input:
-        rules.cat_mmseqs2.output
+        rules.cat_ass_mmseqs2.output[0]
     output:
         os.path.join(RESULTS_DIR, "assembly/cat_assembly_filter.fasta")
     conda:
@@ -83,10 +116,14 @@ rule cat_filter_length:
         config['filter_length']['threads']
     log:
         os.path.join(RESULTS_DIR, "logs/filter/length.log")
+    params:
+        filter=os.path.join(SRC_DIR, "filter_contigs.py")
     message:
         "Removing contigs less than 1.5K"
     shell:
-        "(date && seqkit seq -j {threads} -o {output} -m 1499 {input} && date) &> >(tee {log})"
+        "(date && {params.filter} {input} {output} && date) &> >(tee {log})"
+#        """(date && bioawk -c fastx '{{ if (length($seq) >= 1500) {{ print ">"$name; print $seq }} }}' && date ) &> >(tee {log})"""
+#        "(date && seqkit seq -j {threads} -o {output} -m 1499 {input} && date) &> >(tee {log})"
 
 rule cat_bin_mapping_index:
     input:
